@@ -158,6 +158,8 @@ final class BukkitNativeAdapter implements BukkitAdapter {
      */
     @NotNull
     CompletionStage<Boolean> shouldChallenge(@NotNull String name, @Nullable InetAddress address) {
+        // A new hello voids the proof of an earlier connection, which an unchallenged retry must not inherit.
+        verified.remove(key(name));
         Long at = challenges.remove(key(name));
         if (at != null && !isExpired(at)) return CompletableFuture.completedFuture(true);
 
