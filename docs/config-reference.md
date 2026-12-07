@@ -174,6 +174,7 @@ Premium/password/Bedrock identity behavior.
 | `premium.protocol.enabled` | `true` | Enables protocol/login-phase integration when available. |
 | `premium.premium-accounts.auto-login` | `true` | Auto-login verified premium users. |
 | `premium.premium-accounts.upgrade-offline-on-verified-login` | `true` | Converts password accounts to premium after verified login. |
+| `premium.premium-accounts.use-premium-uuid` | `true` | With PAL Native login, players verified by Mojang join with their Mojang UUID and skin instead of the offline UUID. Needs Paper or Folia; Spigot keeps the offline UUID. Has no effect in online-mode, behind a proxy or with FastLogin. |
 | `premium.offline-accounts.enabled` | `true` | Allows password accounts. |
 | `premium.bedrock.floodgate.enabled` | `true` | Enables Floodgate Bedrock detection. |
 

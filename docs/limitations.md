@@ -24,6 +24,8 @@ It stays off when:
 
 If Mojang cannot be reached, the player gets in unverified and logs in with a password.
 
+With `premium.premium-accounts.use-premium-uuid: true` (the default), a login verified by Mojang joins with the Mojang UUID and skin, so the UUID survives name changes. This uses Paper's `AsyncPlayerPreLoginEvent#setPlayerProfile` and works on Paper and Folia. Plain Spigot has no API to change the login UUID without NMS: there the player keeps the offline UUID `OfflinePlayer:<name>` and PAL logs one warning at startup. With the option set to `false`, every player keeps the offline UUID. See [migrations](migrations.md#premium-uuid-switch-017) for the data copy on the first premium-UUID login.
+
 ## Redis vs Database Bridge
 
 `DATABASE` is the default network bridge when the proxy and Bukkit side can share the same remote SQL database. `REDIS` remains available when a network needs real-time Pub/Sub session updates.
@@ -98,6 +100,7 @@ PAL exposes basic Bukkit events:
 - `PALAccountDeleteEvent`
 - `PALSessionCreateEvent`
 - `PALSessionInvalidateEvent`
+- `PALUniqueIdMigrateEvent` (async, fired before player data loads)
 
 This is enough for basic addons. More granular events, cancellable policy hooks and richer account-security events can be added later as the API stabilizes.
 

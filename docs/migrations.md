@@ -98,6 +98,22 @@ After migration, premium auto-login still requires one of:
 - FastLogin verifying the player at login time.
 - PAL proxy addon verifying the login phase and publishing a trusted session.
 
+## Premium UUID Switch (0.1.7)
+
+Before 0.1.7, players verified by PAL Native login on an offline-mode server with no proxy joined with the offline UUID of their name, so a name change gave them a new UUID and empty data. From 0.1.7, with `premium.premium-accounts.use-premium-uuid: true` on Paper or Folia, they join with their Mojang UUID instead.
+
+On such a login, before the server loads the player, PAL copies the vanilla data of the old offline UUID to the Mojang UUID in the main world folder:
+
+- `playerdata/<uuid>.dat`
+- `stats/<uuid>.json`
+- `advancements/<uuid>.json`
+
+The old offline UUID is the one of the name stored on the player's PAL account, so a player who renamed still gets the data of the name they played under. Without an account, PAL uses the current name. A file is copied only when the Mojang UUID has none and the offline UUID has one. Nothing is deleted or overwritten, so the offline files stay as a backup. If the account lookup or a copy fails, that login keeps the offline UUID and PAL logs a warning.
+
+When at least one file was copied, PAL logs one line and fires `PALUniqueIdMigrateEvent` with the name, the old offline UUID and the new Mojang UUID. The event is asynchronous and fires before the player's data loads. Data that other plugins store under the offline UUID (economy, permissions, homes, claims and so on) is not touched by PAL: those plugins, or a small addon, must move it from that event.
+
+When a premium player logs in under a new name, PAL renames the stored account and moves its name lock to the new name. If another account or another player's lock holds the new name, the account keeps its stored name and PAL logs a warning.
+
 ## Rollback
 
 SQLite PAL storage is copied to `plugins/PAL/backups/` when `migrations.backup-before-import` is enabled. To roll back, stop the server and restore the backup database file before starting PAL again.
