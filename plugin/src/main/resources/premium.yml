@@ -93,7 +93,8 @@ premium:
     # Converts matching offline accounts to premium after verified ownership.
     # Values: true, false.
     upgrade-offline-on-verified-login: true
-    # Stores premium accounts with Mojang UUIDs.
+    # With PAL Native login, players verified by Mojang join with their Mojang UUID and skin.
+    # Their vanilla data is copied once from the offline UUID. Needs Paper or Folia.
     # Values: true, false.
     use-premium-uuid: true
     # Blocks password accounts from taking a known premium name.

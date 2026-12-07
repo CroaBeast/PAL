@@ -27,6 +27,7 @@ final class PremiumOptions {
 
     private final boolean premiumAutoLogin;
     private final boolean upgradeOfflineOnVerifiedPremium;
+    private final boolean usePremiumUuid;
     private final boolean protectPremiumNameFromOffline;
 
     private final boolean offlineAccountsEnabled;
@@ -55,6 +56,7 @@ final class PremiumOptions {
                     string(file, "premium.pal-resolver.fallback-on-mojang-error", "OFFLINE_LOGIN"),
                     bool(file, "premium.premium-accounts.auto-login", true),
                     bool(file, "premium.premium-accounts.upgrade-offline-on-verified-login", true),
+                    bool(file, "premium.premium-accounts.use-premium-uuid", true),
                     bool(file, "premium.premium-accounts.protect-premium-name-from-offline", true),
                     bool(file, "premium.offline-accounts.enabled", true),
                     string(file, "premium.offline-accounts.block-if-premium-name-exists", "ASK"),
@@ -72,7 +74,7 @@ final class PremiumOptions {
         return new PremiumOptions(true, IdentityMode.HYBRID,
                 true, false, true,
                 true, 1440, 5000, false, true, "OFFLINE_LOGIN",
-                true, true, true,
+                true, true, true, true,
                 true, "ASK",
                 true, true);
     }

@@ -7,6 +7,9 @@ import com.bitaspire.pal.protocol.bukkit.BukkitAdapter;
 import com.bitaspire.pal.protocol.bukkit.BukkitAdapters;
 import com.bitaspire.pal.protocol.bukkit.BukkitOptions;
 import me.croabeast.file.ConfigurableFile;
+import org.bukkit.Bukkit;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,6 +20,7 @@ final class ProtocolServiceImpl extends AbstractService {
 
     private BukkitAdapter adapter;
     private BukkitOptions options = BukkitOptions.defaults();
+    private final Listener uniqueIdListener = new PremiumUniqueIdListener(api, this);
 
     ProtocolServiceImpl(@NotNull PALApi api) {
         super(api);
@@ -26,6 +30,13 @@ final class ProtocolServiceImpl extends AbstractService {
     public boolean register() {
         super.register();
         reload();
+        Bukkit.getPluginManager().registerEvents(uniqueIdListener, plugin());
+
+        if (isChallenging() && !PremiumUniqueIdListener.isSupported()
+                && ((PremiumServiceImpl) api.getPremiumService()).options().isUsePremiumUuid()) {
+            plugin().getLogger().warning("This server cannot change the login UUID (Paper's profile API is missing), "
+                    + "so premium players keep their offline UUID. use-premium-uuid needs Paper or Folia.");
+        }
         return true;
     }
 
@@ -50,6 +61,11 @@ final class ProtocolServiceImpl extends AbstractService {
         return adapter == null ? null : adapter.consumeVerified(name);
     }
 
+    @Nullable
+    ProtocolIdentity findVerified(@NotNull String name) {
+        return adapter == null ? null : adapter.findVerified(name);
+    }
+
     @NotNull
     private CompletionStage<BukkitAdapter.StoredAccount> storedAccount(@NotNull String name) {
         return api.getAccountService().findByName(name).thenApply(account -> {
@@ -62,6 +78,7 @@ final class ProtocolServiceImpl extends AbstractService {
 
     @Override
     public boolean unregister() {
+        HandlerList.unregisterAll(uniqueIdListener);
         if (adapter != null) adapter.stop();
         adapter = null;
         return super.unregister();

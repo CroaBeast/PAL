@@ -37,6 +37,14 @@ public interface BukkitAdapter extends LoginProtocolAdapter {
         return null;
     }
 
+    /**
+     * Same as {@link #consumeVerified} without consuming it, for the pre-login stage.
+     */
+    @Nullable
+    default ProtocolIdentity findVerified(@NotNull String name) {
+        return null;
+    }
+
     enum StoredAccount {
         PREMIUM,
         OFFLINE,

@@ -150,6 +150,13 @@ final class BukkitNativeAdapter implements BukkitAdapter {
         return entry == null || isExpired(entry.at) ? null : entry.identity;
     }
 
+    @Nullable
+    @Override
+    public ProtocolIdentity findVerified(@NotNull String name) {
+        Verified entry = verified.get(key(name));
+        return entry == null || isExpired(entry.at) ? null : entry.identity;
+    }
+
     /**
      * Premium accounts always, password accounts never (they upgrade through /premium, which
      * calls {@link #challenge}), and new names only when they exist on Mojang and premium
@@ -192,6 +199,8 @@ final class BukkitNativeAdapter implements BukkitAdapter {
                 .name(profile.getName())
                 .provider(ProtocolProvider.PAL_NATIVE)
                 .source("hasJoined")
+                .textures(profile.getTextures())
+                .texturesSignature(profile.getTexturesSignature())
                 .build()));
     }
 

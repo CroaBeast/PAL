@@ -23,6 +23,8 @@ public final class MojangProfileClient {
     private static final String HAS_JOINED_URL = "https://sessionserver.mojang.com/session/minecraft/hasJoined";
     private static final Pattern ID_PATTERN = Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-fA-F]{32})\"");
     private static final Pattern NAME_PATTERN = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern VALUE_PATTERN = Pattern.compile("\"value\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern SIGNATURE_PATTERN = Pattern.compile("\"signature\"\\s*:\\s*\"([^\"]+)\"");
 
     @NotNull
     public CompletionStage<Optional<MojangProfile>> findByName(@NotNull String name, int timeoutMillis) {
@@ -119,7 +121,8 @@ public final class MojangProfileClient {
         String profileName = find(NAME_PATTERN, body);
 
         if (id == null || profileName == null) return Optional.empty();
-        return Optional.of(new MojangProfile(toUuid(id), profileName));
+        return Optional.of(new MojangProfile(toUuid(id), profileName,
+                find(VALUE_PATTERN, body), find(SIGNATURE_PATTERN, body)));
     }
 
     public static boolean isMinecraftName(@Nullable String name) {

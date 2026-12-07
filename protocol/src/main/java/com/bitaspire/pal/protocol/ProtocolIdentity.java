@@ -24,4 +24,10 @@ public final class ProtocolIdentity {
 
     @Nullable
     private final String source;
+
+    @Nullable
+    private final String textures;
+
+    @Nullable
+    private final String texturesSignature;
 }
