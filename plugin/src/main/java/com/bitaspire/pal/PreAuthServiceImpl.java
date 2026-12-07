@@ -305,7 +305,9 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
                 PALAccount account = existing.get();
                 if (!matches(account, type, identity.getUniqueId())) return CompletableFuture.completedFuture(null);
 
-                return createSession(player, account);
+                // Found by UUID under another name: the player renamed since the account was stored.
+                return ((AccountServiceImpl) api.getAccountService()).rename(account, identity.getName())
+                        .thenCompose(renamed -> createSession(player, renamed));
             }
 
             AccountCreateRequest create = type == PALAccount.Type.BEDROCK
