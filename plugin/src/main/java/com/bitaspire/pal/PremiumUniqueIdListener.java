@@ -64,11 +64,12 @@ final class PremiumUniqueIdListener implements Listener {
         if (identity == null) return;
 
         try {
-            migrate(event.getName(), identity.getUniqueId());
-
+            // Profile first: the migrate event moves third-party data, so nothing that can fail should follow it.
             Object profile = createProfile.invoke(null, identity.getUniqueId(), identity.getName());
             if (identity.getTextures() != null) setProperty.invoke(profile,
                     newProperty.newInstance("textures", identity.getTextures(), identity.getTexturesSignature()));
+
+            migrate(event.getName(), identity.getUniqueId());
             setPlayerProfile.invoke(event, profile);
         } catch (Exception exception) {
             // Joining under the premium UUID without the migrated data would look like a wipe.
