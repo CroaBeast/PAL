@@ -4,6 +4,7 @@ import com.bitaspire.pal.account.AccountCreateRequest;
 import com.bitaspire.pal.account.AccountResult;
 import com.bitaspire.pal.account.PALAccount;
 import com.bitaspire.pal.auth.AuthSource;
+import com.bitaspire.pal.identity.IdentityProvider;
 import com.bitaspire.pal.identity.IdentityRequest;
 import com.bitaspire.pal.identity.IdentityResult;
 import com.bitaspire.pal.identity.IdentityType;
@@ -294,10 +295,16 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
 
         PALAccount.Type type = accountType(identity.getType());
         if (type == PALAccount.Type.UNKNOWN) return CompletableFuture.completedFuture(null);
-        if (!isAutoLoginEnabled(type)) return CompletableFuture.completedFuture(null);
+        PremiumOptions options = ((PremiumServiceImpl) api.getPremiumService()).options();
+        boolean linked = identity.getProvider() == IdentityProvider.FLOODGATE && identity.isVerified()
+                && type == PALAccount.Type.PREMIUM;
+        if (!isAutoLoginEnabled(type) && !(linked && options.isLinkedBedrockAutoLogin() && options.isBedrockAutoLogin()))
+            return CompletableFuture.completedFuture(null);
 
         if (currentAccount.isPresent()) {
             PALAccount account = currentAccount.get();
+            if (linked && options.isTrustLinkedName() && account.getName().equalsIgnoreCase(identity.getName()))
+                return createSession(player, account);
             if (matches(account, type, identity.getUniqueId())) return createSession(player, account);
             if (canUpgradeOffline(account, type, identity)) return upgradeOfflineAccount(player, account, identity);
         }

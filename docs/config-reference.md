@@ -177,6 +177,8 @@ Premium/password/Bedrock identity behavior.
 | `premium.premium-accounts.use-premium-uuid` | `true` | With PAL Native login, players verified by Mojang join with their Mojang UUID and skin instead of the offline UUID. Needs Paper or Folia; Spigot keeps the offline UUID. Has no effect in online-mode, behind a proxy or with FastLogin. |
 | `premium.offline-accounts.enabled` | `true` | Allows password accounts. |
 | `premium.bedrock.floodgate.enabled` | `true` | Enables Floodgate Bedrock detection. |
+| `premium.bedrock.floodgate.linked-use-bedrock-auto-login` | `false` | Linked Java players also auto-login when `premium.bedrock.floodgate.auto-login` is on, even if `premium.premium-accounts.auto-login` is off. |
+| `premium.bedrock.floodgate.trust-linked-name` | `false` | Logs linked Java players into the stored account with their Java name even when its UUID or type does not match. Only enable it with `protect-premium-name-from-offline: true`. |
 
 Important: a Mojang name lookup never proves Java premium ownership. Proof comes from PAL Native login, Bukkit online-mode, FastLogin or the PAL proxy addon.
 

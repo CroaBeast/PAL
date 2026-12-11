@@ -35,6 +35,8 @@ final class PremiumOptions {
 
     private final boolean floodgateEnabled;
     private final boolean bedrockAutoLogin;
+    private final boolean linkedBedrockAutoLogin;
+    private final boolean trustLinkedName;
 
     @NotNull
     static PremiumOptions load(@NotNull PALPlugin plugin) {
@@ -61,7 +63,9 @@ final class PremiumOptions {
                     bool(file, "premium.offline-accounts.enabled", true),
                     string(file, "premium.offline-accounts.block-if-premium-name-exists", "ASK"),
                     bool(file, "premium.bedrock.floodgate.enabled", true),
-                    bool(file, "premium.bedrock.floodgate.auto-login", true)
+                    bool(file, "premium.bedrock.floodgate.auto-login", true),
+                    bool(file, "premium.bedrock.floodgate.linked-use-bedrock-auto-login", false),
+                    bool(file, "premium.bedrock.floodgate.trust-linked-name", false)
             );
         } catch (Exception exception) {
             plugin.getLogger().warning("Could not load premium.yml: " + exception.getMessage());
@@ -76,7 +80,7 @@ final class PremiumOptions {
                 true, 1440, 5000, false, true, "OFFLINE_LOGIN",
                 true, true, true, true,
                 true, "ASK",
-                true, true);
+                true, true, false, false);
     }
 
     private static boolean bool(ConfigurableFile file, String path, boolean defaultValue) {

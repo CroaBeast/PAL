@@ -133,6 +133,15 @@ premium:
       # Logs Bedrock players in automatically when Floodgate verifies them.
       # Values: true, false.
       auto-login: true
+      # Lets linked Java players auto-login when auto-login above is on, even if
+      # premium-accounts.auto-login is off.
+      # Values: true, false.
+      linked-use-bedrock-auto-login: false
+      # Logs linked Java players into the stored account with their Java name even when its
+      # UUID or type does not match, for example a password account that was not upgraded.
+      # Only enable it with protect-premium-name-from-offline: true, so no one else can own that name.
+      # Values: true, false.
+      trust-linked-name: false
       # Account type for unlinked Bedrock accounts.
       # Values:
       # - BEDROCK: store unlinked Bedrock as Bedrock accounts.
