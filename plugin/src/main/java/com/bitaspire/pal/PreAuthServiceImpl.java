@@ -262,6 +262,8 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
                     Player online = Bukkit.getPlayer(state.getPlayerId());
                     if (online == null) return;
                     if (throwable != null || account == null) {
+                        if (throwable != null)
+                            plugin().getLogger().warning("Auto-login failed for " + online.getName() + ": " + rootMessage(throwable));
                         if (!isAuthenticated(online)) prompt(online);
                         return;
                     }
