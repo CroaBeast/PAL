@@ -1,6 +1,6 @@
 # PAL - Player Advanced Login
 
-PAL is a Bukkit/Paper/Folia authentication plugin with optional proxy support for Velocity and BungeeCord networks.
+PAL is an authentication plugin for Bukkit/Paper/Folia and a mod for Forge, NeoForge, Fabric and Sponge, with optional proxy support for Velocity and BungeeCord networks.
 
 PAL is an authentication and account security plugin. It does not provide, promote or endorse pirated copies of Minecraft, and it does not bypass any Mojang or Microsoft ownership verification.
 
@@ -18,8 +18,9 @@ The free edition focuses on the core auth stack:
 
 ## Requirements
 
-- Java 8 bytecode target.
-- Bukkit-compatible server, including Spigot, Paper and Folia forks.
+- Java 8 bytecode target on Bukkit; the mod builds follow each Minecraft version's own.
+- Bukkit-compatible server, including Spigot, Paper and Folia forks, or a Forge, NeoForge,
+  Fabric or Sponge server. See [Modded Servers](docs/mods.md).
 - Optional proxy addon for Velocity or BungeeCord networks.
 - Optional integrations:
   - FastLogin for premium ownership decisions.
@@ -64,6 +65,9 @@ PAL is currently suitable for closed beta and local staging. A public beta shoul
 - Configurable user-facing messages for auth and proxy guard flows.
 - Velocity and BungeeCord proxy addons.
 - ViaVersion/ViaBackwards compatible local test network.
+- Forge, NeoForge, Fabric and Sponge builds with the same accounts, storage and bridge.
+- Pre-auth realms and restrictions on modded servers, refused at the packet handler.
+- Immediate proxy notification on login and logout over `pal:state`.
 - Admin session commands including force-login, force-logout, password reset and unregister.
 - Premium/Bedrock force-logout revalidation by reconnect.
 - Direct backend access protection support through proxy/server forwarding configuration.
@@ -86,6 +90,9 @@ PAL is currently suitable for closed beta and local staging. A public beta shoul
 - Direct connection to a Velocity-forwarded Purpur backend is blocked by the server/proxy forwarding layer.
 
 ### Not Yet Public-Beta Verified
+
+- Every modded build. All 35 of them compile, mixin injection points included, but none has
+  been runtime-tested on a server yet.
 
 - Redis bridge in a live multi-process setup, including Pub/Sub invalidation and reconnect behavior.
 - MariaDB/MySQL bridge in the local test network after migrating away from SQLite.
@@ -117,6 +124,7 @@ PAL is currently suitable for closed beta and local staging. A public beta shoul
 ## Documentation
 
 - [Single Server Setup](docs/single-server.md)
+- [Modded Servers](docs/mods.md)
 - [Network Setup](docs/network.md)
 - [Commands](docs/commands.md)
 - [Permissions](docs/permissions.md)
@@ -134,6 +142,11 @@ PAL Free never treats a Mojang name lookup as ownership proof. Premium auto-logi
 - FastLogin verified the player.
 - The PAL proxy addon handled the login phase and published a verified session.
 - PAL Native login on an offline-mode server asked the player for encryption and Mojang confirmed the session.
+
+On Forge, NeoForge and Fabric there is a fourth source: PAL asks that connection for
+encryption when the account is marked premium, and vanilla itself verifies the session with
+Mojang before the player is let in. Sponge has no such gate, and is passwords only unless a
+PAL proxy is in front.
 
 ## Build
 

@@ -118,6 +118,22 @@ PAL's backend guard is an extra runtime check, not a firewall replacement.
 
 Production networks should still use firewall rules, proxy forwarding secrets and correct proxy configuration so players cannot connect directly to backend Bukkit servers.
 
+## Modded Servers
+
+PAL on Forge, NeoForge, Fabric and Sponge shares the core auth stack but not the platform
+layer. What is missing there, and why, is listed in [Modded Servers](mods.md). The short
+version:
+
+- No FastLogin, Floodgate, PlaceholderAPI or LuckPerms: none of them exist on a modded
+  server.
+- Only the SQLite driver ships in the mod jar. Other databases need their driver on the
+  server classpath.
+- Two-factor authentication has no command yet, and neither do the admin commands.
+- Sponge has no premium gate: it is a mixin on vanilla's login handler, and a SpongeAPI
+  plugin has no Minecraft to compile it against.
+- No modded build has been runtime-tested. Every version in the matrix compiles, mixin
+  injection points included, which is not the same thing.
+
 ## Version Testing
 
 PAL targets legacy and modern Bukkit-compatible servers, including Folia through Takion's scheduler support. Before public release, test at least:
