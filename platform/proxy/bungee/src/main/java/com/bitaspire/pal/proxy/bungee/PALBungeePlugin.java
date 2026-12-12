@@ -70,7 +70,7 @@ public final class PALBungeePlugin extends Plugin implements Listener, PALAddon 
         getProxy().registerChannel(StateMessage.CHANNEL);
         getProxy().getPluginManager().registerListener(this, this);
         registerFastLoginHooks();
-        new Metrics(this, 33120);
+        new Metrics(this, 33453);
         getLogger().info("PAL Proxy initialized on BungeeCord.");
         if (bridgeConfig != null) StartupLog.summary(bridgeConfig).forEach(getLogger()::info);
     }
