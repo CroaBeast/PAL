@@ -7,9 +7,6 @@ import com.bitaspire.pal.integration.IntegrationManager;
 import com.bitaspire.pal.premium.PremiumService;
 import com.bitaspire.pal.session.SessionService;
 import com.bitaspire.pal.storage.StorageService;
-import me.croabeast.scheduler.GlobalScheduler;
-import me.croabeast.takion.TakionLib;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -17,16 +14,7 @@ import java.util.Objects;
 public interface PALApi {
 
     @NotNull
-    Plugin getPlugin();
-
-    @NotNull
     Platform getPlatform();
-
-    @NotNull
-    GlobalScheduler getScheduler();
-
-    @NotNull
-    TakionLib getLibrary();
 
     @NotNull
     Configuration getConfiguration();
