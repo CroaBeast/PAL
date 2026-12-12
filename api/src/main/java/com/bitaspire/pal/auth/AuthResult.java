@@ -40,6 +40,8 @@ public final class AuthResult {
         PASSWORD_WEAK,
         RATE_LIMITED,
         BLOCKED,
+        /** Refused for now, and the same command run again goes through. */
+        CONFIRMATION_REQUIRED,
         NOT_AVAILABLE,
         ERROR
     }
