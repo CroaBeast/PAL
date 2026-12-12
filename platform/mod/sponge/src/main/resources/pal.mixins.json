@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.bitaspire.pal.sponge.mixin",
+  "compatibilityLevel": "${mixin_compat}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "server": [
+    "PremiumGateMixin",
+    "ForwardingHandshakeMixin",
+    "ForwardingLoginMixin"
+  ]
+}

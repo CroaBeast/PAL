@@ -1,0 +1,18 @@
+{
+  "loader": { "name": "java_plain", "version": "1.0" },
+  "license": "MIT",
+  "plugins": [
+    {
+      "id": "pal",
+      "name": "PAL",
+      "version": "${version}",
+      "entrypoint": "com.bitaspire.pal.sponge.PALSpongePlugin",
+      "description": "Authentication for offline-mode Sponge servers.",
+      "links": { "issues": "https://github.com/bitaspire/PAL/issues" },
+      "contributors": [ { "name": "BitAspire" } ],
+      "dependencies": [
+        { "id": "spongeapi", "version": "${sponge_api}", "load-order": "AFTER", "optional": false }
+      ]
+    }
+  ]
+}
