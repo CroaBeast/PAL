@@ -10,6 +10,7 @@ import com.bitaspire.pal.sponge.command.PALCommands;
 import com.bitaspire.pal.sponge.net.SpongeTransport;
 import com.google.inject.Inject;
 import lombok.Getter;
+import org.bstats.sponge.Metrics;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.config.ConfigDir;
@@ -42,6 +43,7 @@ public final class PALSpongePlugin {
 
     private final PluginContainer container;
     private final Path configDir;
+    private final Metrics.Factory metricsFactory;
 
     @Getter
     @Nullable
@@ -50,9 +52,14 @@ public final class PALSpongePlugin {
     private PreAuthListener preAuthListener;
 
     @Inject
-    public PALSpongePlugin(PluginContainer container, @ConfigDir(sharedRoot = false) Path configDir) {
+    public PALSpongePlugin(
+            PluginContainer container,
+            @ConfigDir(sharedRoot = false) Path configDir,
+            Metrics.Factory metricsFactory
+    ) {
         this.container = container;
         this.configDir = configDir;
+        this.metricsFactory = metricsFactory;
     }
 
     @Listener
@@ -80,6 +87,7 @@ public final class PALSpongePlugin {
         else if (forwarding.getMode() == ForwardingMode.VELOCITY_MODERN)
             LOGGER.warning("forwarding.mode=VELOCITY_MODERN is not supported on Sponge yet; only LEGACY is. PAL will not answer Velocity's handshake.");
 
+        metricsFactory.make(33454);
         LOGGER.info("PAL initialized on SPONGE.");
     }
 
