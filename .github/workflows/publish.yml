@@ -1,0 +1,115 @@
+name: Package & Publish PAL
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK (Temurin 21)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      # platform:forge is left out on purpose: architectury loom downloads and remaps Minecraft,
+      # which costs minutes and fails for reasons unrelated to the plugin jars published here.
+      - name: Build with Gradle
+        run: |
+          ./gradlew --no-daemon clean \
+            :api:jar :api:sourcesJar :api:javadocJar \
+            :plugin:shadowJar :proxy:velocity:shadowJar :proxy:bungee:shadowJar \
+            :proxy:test
+
+      - name: Get version from Gradle
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(./gradlew --no-daemon -q properties --property version | awk -F': ' '$1 == "version" { print $2; exit }')
+          if [ -z "$VERSION" ]; then
+            echo "Could not determine project version"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Maven repository
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: CroaBeast/repo
+          path: maven-repo
+          token: ${{ secrets.MAVEN_DEPLOY_TOKEN }}
+
+      # Only the api module is deployed: it is the surface other plugins compile against. The
+      # plugin and proxy jars are shaded runtime artifacts and ship as GitHub release assets.
+      - name: Deploy to Maven repository
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          GROUP_ID="com.bitaspire.pal"
+          GROUP_PATH="com/bitaspire/pal"
+          ARTIFACT_ID="api"
+          SRC_DIR="api/build/libs"
+          DEST_DIR="maven-repo/${GROUP_PATH}/${ARTIFACT_ID}/${VERSION}"
+          ART="${ARTIFACT_ID}-${VERSION}"
+
+          mkdir -p "$DEST_DIR"
+
+          cp "${SRC_DIR}/${ART}.jar" "$DEST_DIR/${ART}.jar"
+          cp "${SRC_DIR}/${ART}-sources.jar" "$DEST_DIR/${ART}-sources.jar"
+          cp "${SRC_DIR}/${ART}-javadoc.jar" "$DEST_DIR/${ART}-javadoc.jar"
+
+          cat > "$DEST_DIR/${ART}.pom" << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <project>
+            <modelVersion>4.0.0</modelVersion>
+            <groupId>${GROUP_ID}</groupId>
+            <artifactId>${ARTIFACT_ID}</artifactId>
+            <version>${VERSION}</version>
+            <packaging>jar</packaging>
+          </project>
+          EOF
+
+          cat > "maven-repo/${GROUP_PATH}/${ARTIFACT_ID}/maven-metadata.xml" << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <metadata>
+            <groupId>${GROUP_ID}</groupId>
+            <artifactId>${ARTIFACT_ID}</artifactId>
+            <versioning>
+              <latest>${VERSION}</latest>
+              <release>${VERSION}</release>
+              <versions>
+                <version>${VERSION}</version>
+              </versions>
+              <lastUpdated>$(date -u +%Y%m%d%H%M%S)</lastUpdated>
+            </versioning>
+          </metadata>
+          EOF
+
+          cd maven-repo
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add .
+          git commit -m "Deploy PAL ${VERSION}" || echo "No changes to commit"
+          git push
