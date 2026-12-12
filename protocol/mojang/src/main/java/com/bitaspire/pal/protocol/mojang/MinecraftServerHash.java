@@ -20,7 +20,7 @@ public final class MinecraftServerHash {
     }
 
     @NotNull
-    public static String create(@NotNull byte[] serverId, @NotNull byte[] sharedSecret, @NotNull byte[] publicKey) {
+    public static String create(byte[] serverId, byte[] sharedSecret, byte[] publicKey) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-1");
             digest.update(serverId);

@@ -23,13 +23,11 @@ public final class MojangSessionVerifier implements ProtocolVerifier {
     }
 
     @NotNull
-    @Override
     public ProtocolProvider getProvider() {
         return ProtocolProvider.MOJANG_SESSION;
     }
 
     @NotNull
-    @Override
     public CompletionStage<VerificationResult> verify(@NotNull VerificationRequest request) {
         if (request.getServerHash() == null || request.getServerHash().trim().isEmpty()) {
             return CompletableFuture.completedFuture(VerificationResult.unknown(
