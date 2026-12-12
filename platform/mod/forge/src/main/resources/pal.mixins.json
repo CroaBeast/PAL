@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.bitaspire.pal.forge.mixin",
+  "compatibilityLevel": "${mixin_compat}",
+  "refmap": "pal.refmap.json",
+  "mixins": [
+    "PremiumGateMixin",
+    "PreAuthGateMixin",
+    "ItemEntityMixin",
+    "ForwardingHandshakeMixin",
+    "ForwardingLoginMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

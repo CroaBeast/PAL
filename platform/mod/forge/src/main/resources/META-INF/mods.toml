@@ -1,0 +1,37 @@
+modLoader="javafml"
+# Not forge_major: that is Forge's own version, and javafml (the language loader) has
+# its own, unrelated numbering. The "forge" dependency below is what actually pins
+# compatibility to a Forge generation.
+loaderVersion="[1,)"
+license="MIT"
+issueTrackerURL="https://github.com/bitaspire/PAL/issues"
+
+[[mods]]
+modId="pal"
+version="${version}"
+displayName="PAL"
+authors="BitAspire"
+description='''
+Authentication for offline-mode Forge servers: premium auto-login and passwords for cracked accounts.
+'''
+# Server-side only: without this, Forge's handshake rejects clients that do not ship the mod.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mixins]]
+config="pal.mixins.json"
+
+[[dependencies.pal]]
+    modId="forge"
+    mandatory=true
+    versionRange="[${forge_major},)"
+    ordering="NONE"
+    side="SERVER"
+
+# One Gradle range entry per compatible Minecraft group. The login and play mixin
+# injection points still need runtime verification before widening a range.
+[[dependencies.pal]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_dependency}"
+    ordering="NONE"
+    side="SERVER"
