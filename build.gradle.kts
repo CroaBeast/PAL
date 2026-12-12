@@ -2,6 +2,15 @@ plugins {
     base
     id("io.freefair.lombok") version "9.4.0" apply false
     id("com.gradleup.shadow") version "9.4.1" apply false
+    // One Loom for Forge and Fabric, declared here on purpose. Two different Looms
+    // cannot coexist: they ship the same net.fabricmc.loom classes, so whichever wins
+    // the classpath serves both trees. Keeping it at the root avoids sibling classloader
+    // scopes, where Loom's shared JarManifestService fails to cross between them and
+    // Forge's remapJar dies.
+    id("dev.architectury.loom") version "1.17.491" apply false
+    // Sponge's own: Minecraft with Mojang mappings and no loader, which is what a
+    // SpongeAPI plugin needs to compile its login mixin against.
+    id("org.spongepowered.gradle.vanilla") version "0.2.2" apply false
 }
 
 val annotationsVersion = property("annotationsVersion") as String
@@ -29,6 +38,11 @@ allprojects {
 }
 
 subprojects {
+    // Loader branch roots are controllers, not modules: their src/ trees are copied
+    // through the local preprocessor for each range project, and nothing is compiled
+    // directly from the controller project.
+    if (path in setOf(":platform:mod:forge", ":platform:mod:fabric", ":platform:mod:neoforge", ":platform:mod:sponge")) return@subprojects
+
     apply(plugin = "java-library")
     apply(plugin = "io.freefair.lombok")
     apply(plugin = "com.gradleup.shadow")
