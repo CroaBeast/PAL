@@ -36,4 +36,13 @@ public final class BridgeSession {
 
     @Nullable
     private final String addressHash;
+
+    /**
+     * The backend that authenticated them, as the proxy names its servers.
+     *
+     * <p>Null on a session that never crossed the bridge, and on one decoded from a
+     * payload written before this field survived the round trip.
+     */
+    @Nullable
+    private final String sourceServer;
 }

@@ -2,6 +2,7 @@ package com.bitaspire.pal.bridge;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletionStage;
 
@@ -17,6 +18,12 @@ public interface BridgeService {
 
     @NotNull
     CompletionStage<Void> invalidateSession(@NotNull UUID uniqueId);
+
+    @NotNull
+    CompletionStage<Optional<BridgeSession>> findSession(@NotNull UUID uniqueId, @NotNull String name);
+
+    @org.jetbrains.annotations.Nullable
+    String encodeSession(@NotNull BridgeSession session);
 
     enum Mode {
         DISABLED,
