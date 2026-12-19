@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The pre-auth half of {@code pal.properties}: what an unauthenticated player may do, per
+ * The pre-auth half of {@code pre-auth.properties}: what an unauthenticated player may do, per
  * realm, and how long they have to log in.
  *
  * <p>Realms come from the proxy over {@code pal:realm}. A standalone server never hears

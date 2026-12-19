@@ -16,9 +16,18 @@ Written to `config/pal/` (Forge, NeoForge, Fabric) or the plugin's config direct
 
 | File | What it holds |
 | --- | --- |
-| `pal.properties` | Storage, bridge, premium/protocol and pre-auth options |
+| `config.properties` | General options and message formatting tokens |
+| `storage.properties` | SQLite or remote SQL settings |
+| `bridge.properties` | Proxy bridge, Redis and backend guard settings |
+| `security.properties` | Registration, password, session, brute-force and two-factor settings |
+| `premium.properties` | Premium/offline account policy and login-phase proof settings |
+| `pre-auth.properties` | Auth, lobby and limbo realm restrictions |
 | `messages.properties` | Everything PAL says to a player |
 | `database.db` | The SQLite file, when `storage.type=SQLITE` |
+
+Older installs that already have `pal.properties` still work. PAL reads it as a fallback,
+then lets any split file override the same key, so a server owner can migrate one section
+at a time.
 
 ## Commands
 
@@ -44,7 +53,7 @@ loader has. Sponge has real permissions and uses `pal.admin`.
 
 | Command | What it does |
 | --- | --- |
-| `/pal reload` | Rereads `pal.properties` and `messages.properties` |
+| `/pal reload` | Rereads every PAL `.properties` file |
 | `/pal account <player>` | Prints the stored account |
 | `/pal force-login <player>` | Creates a session for an online player |
 | `/pal force-logout <player>` | Invalidates the session |
@@ -180,8 +189,21 @@ error when it is not.
 
 ## Config reference
 
+The keys below are grouped by the file that ships them. They are still plain Java
+properties, so `key=value` syntax and backslash escaping rules apply.
+
 ```properties
-# Passwords, registration, brute force and sessions. Same keys as the Bukkit security.yml.
+# config.properties
+options.update-check=false
+options.console.colored=false
+options.console.show-message-type=true
+options.permissions.override-op=false
+messages.prefix-key=prefix
+messages.prefix=[PAL]
+messages.center-prefix=<center>
+messages.line-separator=\n
+
+# security.properties
 auth.registration.enabled=true
 auth.registration.allowed-name-pattern=^[A-Za-z0-9_]{3,16}$
 auth.passwords.require-repeat-on-register=true
@@ -210,7 +232,7 @@ auth.two-factor.period-seconds=30
 auth.two-factor.window=1
 auth.two-factor.max-attempts=5
 
-# Storage
+# storage.properties
 storage.type=SQLITE
 storage.table-prefix=pal_
 storage.sqlite-file=database.db
@@ -221,7 +243,8 @@ storage.username=username
 storage.password=password
 storage.ssl=true
 
-# Bridge. change-me is treated as unset: PAL will not talk to a proxy at all.
+# bridge.properties
+# change-me is treated as unset: PAL will not talk to a proxy at all.
 bridge.enabled=false
 bridge.mode=DISABLED
 bridge.secret=change-me
@@ -235,7 +258,7 @@ bridge.backend-guard=false
 bridge.role-skew-seconds=30
 bridge.proxy-addresses=127.0.0.1,::1
 
-# Premium/protocol
+# premium.properties
 premium.enabled=true
 premium.mode=HYBRID
 premium.fast-login.enabled=false
@@ -259,7 +282,7 @@ premium.offline-accounts.block-if-premium-name-exists=ASK
 premium.bedrock.floodgate.enabled=false
 premium.bedrock.floodgate.auto-login=false
 
-# Pre-auth
+# pre-auth.properties
 pre-auth.timeout-seconds=90
 pre-auth.kick-on-timeout=true
 pre-auth.default-realm=AUTO
@@ -295,26 +318,36 @@ Bukkit `messages.yml`:
 | `&a` | Colour and format codes |
 | `{name}` | A placeholder PAL fills in, such as `{player}` or `{error}` |
 
-Both files are copied out of the jar on first start, and anything an owner deletes from
-them keeps answering from the shipped copy. A key added in a later release applies without
-regenerating the file.
+The `.properties` files are copied out of the jar on first start, and anything an owner
+deletes from them keeps answering from the shipped copy. A key added in a later release
+applies without regenerating the file.
 
 ## Supported versions
 
 | Loader | Minecraft |
 | --- | --- |
-| Forge | Legacy: 1.18.2-1.20.1 (Java 17); Modern: 1.20.4 (Java 17), 1.20.5-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
+| Forge | Legacy: 1.8.9-1.16.5 (Java 8), 1.17.1 (Java 16), 1.18.2-1.20.1 (Java 17); Modern: 1.20.4 (Java 17), 1.20.5-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
 | NeoForge | 1.21-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
 | Fabric | Legacy: 1.14.4-1.16.5 (Java 8); Modern: 1.17-1.17.1 (Java 16), 1.18-1.20.4 (Java 17), 1.20.5-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
-| Sponge | Legacy: API 8 (1.16.5); Modern: API 12 (1.21-1.21.1) |
+| Sponge | Legacy: 1.8-1.20.6 (Java 8, SpongeAPI 8.x metadata range); Modern: 1.21-26.2 (Java 21, SpongeAPI 12-20 metadata range) |
 
 Every entry in that table is one artifact, compiled against the representative version
 listed in the loader matrix, at the Java release that version actually requires. Forge,
 NeoForge and Fabric each used to ship "Modern" as a single artifact compiled only against
-the newest version in the range, which meant a server on an older Minecraft version in that
-range had no JVM able to load the jar at all; see each loader's `MATRIX.md` under
-`platform/mod/<loader>/`. None of them has been runtime-tested yet: see
-[Limitations](limitations.md).
+the newest version in the range, which meant a server on an older Minecraft version in
+that range had no JVM able to load the jar at all; see each loader's `MATRIX.md` under
+`platform/mod/<loader>/`.
+
+Forge 1.18.1 and Forge 1.20.2-1.20.3 are the known uncovered gaps. They sit between the
+Java 17 ranges, but each needs a different Forge major from the neighboring artifact:
+1.18.1 tops out at Forge 39.x, while 1.20.2 tops out at Forge 48.x. The shipped Forge
+Java 17 artifacts compile against Forge 40.x for 1.18.2-1.20.1 and Forge 49.x for
+1.20.4, so PAL does not claim those gaps.
+
+Twelve modded artifacts boot a real server and initialize PAL. The two newly added Forge
+legacy artifacts, `PAL-Forge-Legacy-Java8` and `PAL-Forge-Legacy-Java16`, plus
+`PAL-Forge-Java25`, build cleanly but have not been boot-tested yet. None has been tested
+with a client attached: see [Limitations](limitations.md).
 
 ## What is not there yet
 

@@ -14,8 +14,8 @@ import java.util.List;
  *
  * <p>The pieces of the core that back the 2FA and admin commands are package-private and
  * speak in message keys, so {@code PALModHost} translates them into this and every loader
- * renders it the same way through {@link Messages#format(ModReply)}. Nothing here is a
- * Minecraft type, which is what keeps the four loaders down to command wiring.
+ * renders it through {@link Messages}. Nothing here is a Minecraft type, which is what
+ * keeps the four loaders down to command wiring.
  */
 public final class ModReply {
 

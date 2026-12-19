@@ -129,10 +129,14 @@ version:
 - Only the SQLite driver ships in the mod jar. Other databases need their driver on the
   server classpath.
 - Two-factor authentication has no command yet, and neither do the admin commands.
-- Sponge has no premium gate: it is a mixin on vanilla's login handler, and a SpongeAPI
-  plugin has no Minecraft to compile it against.
-- No modded build has been runtime-tested. Every version in the matrix compiles, mixin
-  injection points included, which is not the same thing.
+- Sponge's premium gate is a mixin on vanilla's login handler, loaded through Sponge's
+  transformation service rather than SpongeAPI events.
+- No modded build has been tested with a client attached. Twelve of the fifteen modded
+  artifacts boot a real server and initialize PAL, which the boot harness records;
+  `PAL-Forge-Legacy-Java8`, `PAL-Forge-Legacy-Java16` and `PAL-Forge-Java25` build but
+  have not been booted yet. Mixins are only applied when their target class is first loaded,
+  and the login handler is not loaded until somebody connects, so the premium gate and the
+  pre-auth blocking are still unproven.
 
 ## Version Testing
 
