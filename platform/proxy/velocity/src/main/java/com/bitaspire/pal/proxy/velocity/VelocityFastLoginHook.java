@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+@SuppressWarnings({"deprecation", "removal"})
 final class VelocityFastLoginHook {
 
     @NotNull

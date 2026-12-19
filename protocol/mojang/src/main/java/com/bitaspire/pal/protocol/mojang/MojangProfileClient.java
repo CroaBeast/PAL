@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.URI;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.util.Optional;
 import java.util.UUID;
@@ -106,7 +107,8 @@ public final class MojangProfileClient {
 
     @NotNull
     private static HttpURLConnection open(@NotNull String url, int timeoutMillis) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
+        URL target = URI.create(url).toURL();
+        HttpURLConnection connection = (HttpURLConnection) target.openConnection();
         connection.setRequestMethod("GET");
         connection.setConnectTimeout(timeoutMillis);
         connection.setReadTimeout(timeoutMillis);

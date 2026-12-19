@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+@SuppressWarnings({"deprecation", "removal"})
 final class FastLoginIdentitySupport {
 
     private final Map<String, CachedDecision> decisions = new ConcurrentHashMap<>();
