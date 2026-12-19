@@ -59,10 +59,10 @@ subprojects {
         options.compilerArgs.add("-Xlint:-options")
     }
 
-    // Lombok's delombok calls sun.misc.Unsafe, which JDK 24+ warns about on every run.
-    val javaToolchains = extensions.getByType<JavaToolchainService>()
-    tasks.withType<io.freefair.gradle.plugins.lombok.tasks.Delombok>().configureEach {
-        launcher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+    tasks.withType<Test>().configureEach {
+        if (JavaVersion.current().majorVersion.toInt() >= 22) {
+            jvmArgs("--enable-native-access=ALL-UNNAMED")
+        }
     }
 
     tasks.withType<Javadoc>().configureEach {
@@ -83,7 +83,7 @@ subprojects {
         add("compileOnly", "org.jetbrains:annotations:$annotationsVersion")
         add("annotationProcessor", "org.jetbrains:annotations:$annotationsVersion")
 
-        add("compileOnly", "org.projectlombok:lombok:$lombokVersion")
-        add("annotationProcessor", "org.projectlombok:lombok:$lombokVersion")
+        add("compileOnly", "org.projectlombok:lombok:1.18.46")
+        add("annotationProcessor", "org.projectlombok:lombok:1.18.46")
     }
 }
