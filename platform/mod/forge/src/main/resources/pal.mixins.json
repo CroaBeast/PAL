@@ -3,8 +3,8 @@
   "minVersion": "0.8",
   "package": "com.bitaspire.pal.forge.mixin",
   "compatibilityLevel": "${mixin_compat}",
-  "refmap": "pal.refmap.json",
   "mixins": [
+    "ClientIntentionPacketAccessor",
     "PremiumGateMixin",
     "PreAuthGateMixin",
     "ItemEntityMixin",

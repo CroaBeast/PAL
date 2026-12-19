@@ -184,9 +184,9 @@ public class PALCommands {
 
     /** Answers whoever ran the command, player or console. */
     void source(CommandContext<CommandSourceStack> ctx, String text) {
-        // 1.20.3 made the success message a supplier, so it is only built when something
+        // 1.20.2 made the success message a supplier, so it is only built when something
         // is listening.
-        //? if >=1.20.3 {
+        //? if >=1.20.2 {
         ctx.getSource().sendSuccess(() -> Component.literal(text), false);
         //?} else if >=1.19 {
         /*ctx.getSource().sendSuccess(Component.literal(text), false);

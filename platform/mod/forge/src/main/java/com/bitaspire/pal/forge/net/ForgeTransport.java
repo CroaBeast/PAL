@@ -21,8 +21,16 @@ import net.minecraftforge.network.EventNetworkChannel;
 import net.minecraftforge.network.PacketDistributor;
 *///?} else {
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+//? if >=1.18.2 {
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.event.EventNetworkChannel;
+//?} else if >=1.17 {
+/*import net.minecraftforge.fmllegacy.network.NetworkRegistry;
+import net.minecraftforge.fmllegacy.network.event.EventNetworkChannel;
+*///?} else {
+/*import net.minecraftforge.fml.network.NetworkRegistry;
+import net.minecraftforge.fml.network.event.EventNetworkChannel;
+*///?}
 //?}
 
 import java.util.HashMap;
@@ -66,15 +74,15 @@ public final class ForgeTransport implements MessageTransport {
         this.server = server;
     }
 
-    // ResourceLocation was renamed to Identifier in 1.21.11, and its (namespace, path)
-    // constructor went private back in 1.21.
+    // ResourceLocation was renamed to Identifier in 1.21.11. The named factory exists
+    // from 1.18.2 onward, while the 1.8-1.17 range still needs the constructor.
     //? if >=1.21.11 {
     /*@NotNull
     private static Identifier id(@NotNull String channel) {
         String[] parts = channel.split(":", 2);
         return Identifier.fromNamespaceAndPath(parts[0], parts[1]);
     }
-    *///?} else if >=1.21 {
+    *///?} else if >=1.18.2 {
     /*@NotNull
     private static ResourceLocation id(@NotNull String channel) {
         String[] parts = channel.split(":", 2);

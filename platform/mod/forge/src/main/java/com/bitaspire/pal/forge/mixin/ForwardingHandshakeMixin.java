@@ -36,8 +36,11 @@ public abstract class ForwardingHandshakeMixin {
 
         //? if >=1.19 {
         Optional<ForwardedIdentity> identity = LegacyForwarding.parse(packet.hostName());
-        //?} else {
+        //?} else if >=1.18.2 {
         /*Optional<ForwardedIdentity> identity = LegacyForwarding.parse(packet.getHostName());
+        //?} else {
+        Optional<ForwardedIdentity> identity =
+                LegacyForwarding.parse(((ClientIntentionPacketAccessor) (Object) packet).pal$getHostName());
         *///?}
         identity.ifPresent(value -> ForwardingRegistry.rememberByConnection(connection, value));
     }

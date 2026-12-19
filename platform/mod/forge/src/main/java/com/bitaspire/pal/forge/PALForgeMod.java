@@ -9,14 +9,26 @@ import com.bitaspire.pal.mod.forwarding.ForwardingMode;
 import com.bitaspire.pal.mod.forwarding.ForwardingOptions;
 import com.bitaspire.pal.mod.forwarding.ForwardingRegistry;
 import com.bitaspire.pal.mod.metrics.ModMetrics;
+//? if >=1.18.2 {
 import com.mojang.logging.LogUtils;
+//?} else {
+/*import org.slf4j.LoggerFactory;
+*///?}
 import lombok.Getter;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
+//? if >=1.18.2 {
 import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
+//?} else if >=1.17 {
+/*import net.minecraftforge.fmlserverevents.FMLServerStartingEvent;
+import net.minecraftforge.fmlserverevents.FMLServerStoppingEvent;
+*///?} else {
+/*import net.minecraftforge.fml.event.server.FMLServerStartingEvent;
+import net.minecraftforge.fml.event.server.FMLServerStoppingEvent;
+*///?}
+import net.minecraftforge.event.entity.player.PlayerEvent;
 // EventBus 7, in 1.21.11, moved the annotation into an api.listener package. The bus
 // itself still takes an instance: MinecraftForge.EVENT_BUS is a migration helper from then on.
 //? if >=1.21.11 {
@@ -37,7 +49,11 @@ public final class PALForgeMod {
 
     public static final String ID = "pal";
 
+    //? if >=1.18.2 {
     private static final Logger LOGGER = LogUtils.getLogger();
+    //?} else {
+    /*private static final Logger LOGGER = LoggerFactory.getLogger(PALForgeMod.class);
+    *///?}
 
     @Nullable
     private static MinecraftServer server;
@@ -58,7 +74,11 @@ public final class PALForgeMod {
     }
 
     @SubscribeEvent
+    //? if >=1.18.2 {
     public void onServerStarting(ServerStartingEvent event) {
+    //?} else {
+    /*public void onServerStarting(FMLServerStartingEvent event) {
+    *///?}
         server = event.getServer();
 
         //? if >=1.21 {
@@ -93,7 +113,11 @@ public final class PALForgeMod {
     }
 
     @SubscribeEvent
+    //? if >=1.18.2 {
     public void onServerStopping(ServerStoppingEvent event) {
+    //?} else {
+    /*public void onServerStopping(FMLServerStoppingEvent event) {
+    *///?}
         if (metrics != null) {
             metrics.shutdown();
             metrics = null;

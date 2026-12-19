@@ -42,6 +42,7 @@ import java.util.function.Supplier;
  * <p>Everything that touches a player is handed to the server thread. The packet gate runs
  * on the netty thread, before vanilla's own hop, so nothing here may assume otherwise.
  */
+@SuppressWarnings({"deprecation", "removal"})
 public final class ForgePlayers implements ModPlayers {
 
     private final Supplier<MinecraftServer> server;
@@ -304,7 +305,11 @@ public final class ForgePlayers implements ModPlayers {
 
         @NotNull
         private static Anchor of(@NotNull ServerPlayer player) {
+            //? if >=1.17 {
             return new Anchor(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            //?} else {
+            /*return new Anchor(player.getX(), player.getY(), player.getZ(), player.yRot, player.xRot);
+            *///?}
         }
 
         private void applyTo(@NotNull ServerPlayer player) {

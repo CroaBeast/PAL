@@ -38,9 +38,6 @@ loom {
     forge {
         mixinConfig("pal.mixins.json")
     }
-    mixin {
-        defaultRefmapName.set("pal.refmap.json")
-    }
 }
 
 // The root subprojects block pins 1.8. Minecraft needs 17 (1.20.1) or 21 (1.21+).
@@ -64,7 +61,7 @@ tasks.withType<Javadoc>().configureEach {
 
 // PAL's modules are plain jars with no mod metadata, so they are packed inside the
 // mod jar. Without this the mod starts and dies with NoClassDefFoundError.
-val bundled = listOf(":api", ":core", ":protocol", ":protocol:mojang", ":platform:mod")
+val bundled = listOf(":api", ":protocol", ":protocol:mojang", ":platform:mod")
 
 tasks.named<Jar>("jar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
