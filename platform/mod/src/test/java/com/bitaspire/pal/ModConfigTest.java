@@ -21,6 +21,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ModConfigTest {
 
     private static final Logger LOGGER = Logger.getLogger("ModConfigTest");
+    private static final String[] SPLIT_FILES = {
+            "config.properties",
+            "storage.properties",
+            "bridge.properties",
+            "security.properties",
+            "premium.properties",
+            "pre-auth.properties"
+    };
 
     private static ModConfig load(Path folder, String contents) throws IOException {
         if (contents != null)
@@ -32,7 +40,8 @@ class ModConfigTest {
     void writesADefaultFileOnFirstRun(@TempDir Path folder) throws IOException {
         ModConfig config = load(folder, null);
 
-        assertTrue(Files.exists(folder.resolve("pal.properties")));
+        for (String file : SPLIT_FILES)
+            assertTrue(Files.exists(folder.resolve(file)), file);
         assertEquals(StorageType.SQLITE, config.storage(folder.toFile()).getType());
         assertEquals("change-me", config.bridge().getSecret());
     }
@@ -46,7 +55,8 @@ class ModConfigTest {
         ModConfig untouched = load(folder, null);
         assertEquals(0, HelloMessage.encode(Platform.FABRIC, "0.2.0", untouched.bridge().getSecret()).length);
 
-        ModConfig configured = load(folder, "bridge.secret=a-real-secret\n");
+        Files.write(folder.resolve("bridge.properties"), "bridge.secret=a-real-secret\n".getBytes(StandardCharsets.UTF_8));
+        ModConfig configured = ModConfig.load(folder.toFile(), LOGGER);
         byte[] payload = HelloMessage.encode(Platform.FABRIC, "0.2.0", configured.bridge().getSecret());
 
         assertTrue(payload.length > 0);
@@ -54,16 +64,36 @@ class ModConfigTest {
     }
 
     @Test
+    void readsLegacyPalPropertiesAsFallback(@TempDir Path folder) throws IOException {
+        ModConfig config = load(folder, "bridge.secret=legacy-secret\nstorage.type=MYSQL\n");
+
+        assertEquals("legacy-secret", config.bridge().getSecret());
+        assertEquals(StorageType.MYSQL, config.storage(folder.toFile()).getType());
+    }
+
+    @Test
+    void splitFilesOverrideLegacyPalProperties(@TempDir Path folder) throws IOException {
+        Files.write(folder.resolve("pal.properties"), "bridge.secret=legacy-secret\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(folder.resolve("bridge.properties"), "bridge.secret=split-secret\n".getBytes(StandardCharsets.UTF_8));
+
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
+
+        assertEquals("split-secret", config.bridge().getSecret());
+    }
+
+    @Test
     void readsStorageAndBridgeValues(@TempDir Path folder) throws IOException {
-        ModConfig config = load(folder,
+        Files.write(folder.resolve("storage.properties"), (
                 "storage.type=MYSQL\n"
                 + "storage.table-prefix=srv1_\n"
                 + "storage.host=db.internal\n"
                 + "storage.port=3307\n"
-                + "storage.ssl=false\n"
-                + "bridge.enabled=true\n"
+                + "storage.ssl=false\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(folder.resolve("bridge.properties"), (
+                "bridge.enabled=true\n"
                 + "bridge.mode=REDIS\n"
-                + "bridge.proxy-addresses=10.0.0.1, 10.0.0.2\n");
+                + "bridge.proxy-addresses=10.0.0.1, 10.0.0.2\n").getBytes(StandardCharsets.UTF_8));
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
 
         StorageSettings storage = config.storage(folder.toFile());
         assertEquals(StorageType.MYSQL, storage.getType());
@@ -81,11 +111,12 @@ class ModConfigTest {
 
     @Test
     void keepsDefaultsForJunkValues(@TempDir Path folder) throws IOException {
-        ModConfig config = load(folder,
+        Files.write(folder.resolve("storage.properties"), (
                 "storage.port=not-a-number\n"
                 + "storage.ssl=maybe\n"
-                + "storage.table-prefix=\n"
-                + "bridge.servers=\n");
+                + "storage.table-prefix=\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(folder.resolve("bridge.properties"), "bridge.servers=\n".getBytes(StandardCharsets.UTF_8));
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
 
         assertEquals(true, config.storage(folder.toFile()).isSsl());
         assertEquals("pal_", config.storage(folder.toFile()).getTablePrefix());
@@ -94,13 +125,15 @@ class ModConfigTest {
 
     @Test
     void sanitizesTheTablePrefix(@TempDir Path folder) throws IOException {
-        ModConfig config = load(folder, "storage.table-prefix=drop;table \n");
+        Files.write(folder.resolve("storage.properties"), "storage.table-prefix=drop;table \n".getBytes(StandardCharsets.UTF_8));
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
         assertEquals("drop_table", config.storage(folder.toFile()).getTablePrefix());
     }
 
     @Test
     void keepsTheSqliteFileInsideTheDataFolder(@TempDir Path folder) throws IOException {
-        ModConfig config = load(folder, "storage.sqlite-file=accounts.db\n");
+        Files.write(folder.resolve("storage.properties"), "storage.sqlite-file=accounts.db\n".getBytes(StandardCharsets.UTF_8));
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
         File sqlite = config.storage(folder.toFile()).getSqliteFile();
 
         assertEquals("accounts.db", sqlite.getName());
@@ -130,12 +163,13 @@ class ModConfigTest {
 
     @Test
     void readsConfiguredAuthAndSessionValues(@TempDir Path folder) throws IOException {
-        ModConfig config = load(folder,
+        Files.write(folder.resolve("security.properties"), (
                 "auth.registration.enabled=false\n"
                 + "auth.passwords.min-length=10\n"
                 + "auth.brute-force.ip-throttle-ms=1500\n"
                 + "auth.sessions.duration-minutes=120\n"
-                + "auth.sessions.bind-ip=false\n");
+                + "auth.sessions.bind-ip=false\n").getBytes(StandardCharsets.UTF_8));
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
 
         assertEquals(false, config.auth().isRegistration());
         assertEquals(10, config.auth().getMinLength());
@@ -160,10 +194,11 @@ class ModConfigTest {
 
     @Test
     void readsConfiguredTwoFactorValues(@TempDir Path folder) throws IOException {
-        TwoFactorOptions twoFactor = load(folder,
+        Files.write(folder.resolve("security.properties"), (
                 "auth.two-factor.enabled=true\n"
                 + "auth.two-factor.digits=8\n"
-                + "auth.two-factor.backup-code-amount=12\n").twoFactor();
+                + "auth.two-factor.backup-code-amount=12\n").getBytes(StandardCharsets.UTF_8));
+        TwoFactorOptions twoFactor = ModConfig.load(folder.toFile(), LOGGER).twoFactor();
 
         assertTrue(twoFactor.isEnabled());
         assertEquals(8, twoFactor.getDigits());
@@ -173,7 +208,8 @@ class ModConfigTest {
     /** A broken regex must not take the server down with it. */
     @Test
     void fallsBackOnAnInvalidNamePattern(@TempDir Path folder) throws IOException {
-        ModConfig config = load(folder, "auth.registration.allowed-name-pattern=[unclosed\n");
+        Files.write(folder.resolve("security.properties"), "auth.registration.allowed-name-pattern=[unclosed\n".getBytes(StandardCharsets.UTF_8));
+        ModConfig config = ModConfig.load(folder.toFile(), LOGGER);
         assertTrue(config.auth().getNamePattern().matcher("Steve").matches());
     }
 
@@ -198,14 +234,15 @@ class ModConfigTest {
 
     @Test
     void readsConfiguredPremiumValues(@TempDir Path folder) throws IOException {
-        PremiumOptions premium = load(folder,
+        Files.write(folder.resolve("premium.properties"), (
                 "premium.enabled=false\n"
                 + "premium.mode=PREMIUM_ONLY\n"
                 + "premium.pal-resolver.timeout-ms=2500\n"
                 + "premium.protocol.enabled=false\n"
                 + "premium.protocol.mode=DISABLED\n"
                 + "premium.premium-accounts.auto-login=false\n"
-                + "premium.offline-accounts.block-if-premium-name-exists=BLOCK\n").premium();
+                + "premium.offline-accounts.block-if-premium-name-exists=BLOCK\n").getBytes(StandardCharsets.UTF_8));
+        PremiumOptions premium = ModConfig.load(folder.toFile(), LOGGER).premium();
 
         assertEquals(false, premium.isEnabled());
         assertEquals(IdentityMode.PREMIUM_ONLY, premium.getMode());
@@ -213,10 +250,11 @@ class ModConfigTest {
         assertEquals(false, premium.isPremiumAutoLogin());
         assertEquals("BLOCK", premium.getPremiumNameConflictPolicy());
 
-        ModProtocolOptions protocol = load(folder,
+        Files.write(folder.resolve("premium.properties"), (
                 "premium.protocol.enabled=false\n"
                 + "premium.protocol.mode=DISABLED\n"
-                + "premium.protocol.timeout-ms=2500\n").protocol();
+                + "premium.protocol.timeout-ms=2500\n").getBytes(StandardCharsets.UTF_8));
+        ModProtocolOptions protocol = ModConfig.load(folder.toFile(), LOGGER).protocol();
 
         assertEquals(false, protocol.isEnabled());
         assertEquals(ModProtocolOptions.Mode.DISABLED, protocol.getMode());

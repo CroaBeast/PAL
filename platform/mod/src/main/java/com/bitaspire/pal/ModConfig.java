@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * {@code pal.properties} for modded servers, shipped in {@code resources/pal/} and copied
- * into the data folder on first start. See {@link PropertiesFile} for why it is properties
- * and not YAML.
+ * Split {@code *.properties} files for modded servers, shipped in {@code resources/pal/}
+ * and copied into the data folder on first start. See {@link PropertiesFile} for why they
+ * are properties and not YAML.
  *
  * <p>Until this existed every option came from {@code defaults()}, which left the bridge
  * secret at {@code change-me}. That value is rejected as unusable, so a modded backend
@@ -33,7 +33,15 @@ import java.util.regex.PatternSyntaxException;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class ModConfig {
 
-    private static final String FILE_NAME = "pal.properties";
+    private static final String LEGACY_FILE_NAME = "pal.properties";
+    private static final String[] FILE_NAMES = {
+            "config.properties",
+            "storage.properties",
+            "bridge.properties",
+            "security.properties",
+            "premium.properties",
+            "pre-auth.properties"
+    };
     private static final String NAME_PATTERN = "^[A-Za-z0-9_]{3,16}$";
 
     @NotNull private final Properties properties;
@@ -41,10 +49,18 @@ final class ModConfig {
 
     @NotNull
     static ModConfig load(@NotNull File dataFolder, @NotNull Logger logger) {
-        boolean fresh = !new File(dataFolder, FILE_NAME).exists();
-        ModConfig config = new ModConfig(PropertiesFile.load(dataFolder, FILE_NAME, logger), logger);
+        boolean fresh = true;
+        if (new File(dataFolder, LEGACY_FILE_NAME).exists()) fresh = false;
+        for (String fileName : FILE_NAMES) {
+            if (new File(dataFolder, fileName).exists()) {
+                fresh = false;
+                break;
+            }
+        }
 
-        if (fresh) logger.info("Set bridge.secret in " + FILE_NAME + " to use PAL behind a proxy.");
+        ModConfig config = new ModConfig(PropertiesFile.loadLayered(dataFolder, LEGACY_FILE_NAME, FILE_NAMES, logger), logger);
+
+        if (fresh) logger.info("Set bridge.secret in bridge.properties to use PAL behind a proxy.");
         return config;
     }
 
@@ -66,6 +82,24 @@ final class ModConfig {
 
     int roleSkewSeconds() {
         return integer("bridge.role-skew-seconds", 30);
+    }
+
+    /**
+     * Console and message formatting. The defaults differ from Bukkit's on purpose: a mod
+     * loader console has no colour codes and no placeholder engine behind it, so the
+     * shipped values are the plain ones the loaders were hardcoded to before.
+     */
+    @NotNull
+    Configuration configuration() {
+        return new ModConfiguration(
+                bool("options.update-check", false),
+                bool("options.console.colored", false),
+                bool("options.console.show-message-type", true),
+                bool("options.permissions.override-op", false),
+                string("messages.prefix-key", "prefix"),
+                raw("messages.prefix", "[PAL] "),
+                string("messages.center-prefix", "<center>"),
+                raw("messages.line-separator", "\n"));
     }
 
     @NotNull
@@ -196,6 +230,17 @@ final class ModConfig {
     private String string(@NotNull String key, @NotNull String fallback) {
         String value = properties.getProperty(key);
         return value == null || value.trim().isEmpty() ? fallback : value.trim();
+    }
+
+    /**
+     * As {@link #string}, but keeps whatever the owner wrote. A message prefix ends in a
+     * space and a line separator is nothing but whitespace, so trimming either of them
+     * throws the value away.
+     */
+    @NotNull
+    private String raw(@NotNull String key, @NotNull String fallback) {
+        String value = properties.getProperty(key);
+        return value == null || value.isEmpty() ? fallback : value;
     }
 
     private int integer(@NotNull String key, int fallback) {

@@ -51,6 +51,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Loader-free: the same auto-login decisions run on Forge, NeoForge, Fabric and Sponge. */
 class PremiumFlowTest {
 
+    /** Non-null placeholder for fakes that override every method they are asked for. */
+    private static final PALApi NO_API = (PALApi) java.lang.reflect.Proxy.newProxyInstance(
+            PALApi.class.getClassLoader(),
+            new Class<?>[]{PALApi.class},
+            (proxy, method, args) -> { throw new UnsupportedOperationException(method.getName()); });
+
     private static final UUID MOJANG_ID = UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5");
 
     private final FakeAccounts accounts = new FakeAccounts();
@@ -296,7 +302,9 @@ class PremiumFlowTest {
         @Nullable @Override public Instant getLastLoginAt() { return null; }
     }
 
-    private static final class FakeAccounts implements AccountService {
+    private static final class FakeAccounts extends AccountService {
+
+        private FakeAccounts() { super(NO_API, null); }
 
         private final Map<UUID, PALAccount> stored = new HashMap<>();
         private final List<String> locked = new ArrayList<>();
@@ -320,7 +328,7 @@ class PremiumFlowTest {
             return CompletableFuture.completedFuture(byName(name));
         }
 
-        /** Refuses a taken name or id, the way AccountServiceImpl does. */
+        /** Refuses a taken name or id, the way AccountService does. */
         @NotNull @Override
         public CompletionStage<AccountResult> create(@NotNull AccountCreateRequest request) {
             UUID uniqueId = request.getUniqueId() == null ? UUID.randomUUID() : request.getUniqueId();
@@ -366,7 +374,9 @@ class PremiumFlowTest {
         }
     }
 
-    private static final class FakeSessions implements SessionService {
+    private static final class FakeSessions extends SessionService {
+
+        private FakeSessions() { super(NO_API, null); }
 
         private final List<UUID> created = new ArrayList<>();
         private final List<UUID> invalidated = new ArrayList<>();
@@ -401,7 +411,9 @@ class PremiumFlowTest {
         }
     }
 
-    private static final class FakePremium implements PremiumService {
+    private static final class FakePremium extends PremiumService {
+
+        private FakePremium() { super(NO_API, null); }
 
         private IdentityResult identity = IdentityResult.unknown(IdentityProvider.NONE, "unset");
         private IdentityRequest lastRequest;

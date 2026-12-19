@@ -64,23 +64,60 @@ public final class PropertiesFile {
         File file = new File(dataFolder, fileName);
 
         try {
-            if (!dataFolder.exists() && !dataFolder.mkdirs())
-                logger.warning("Could not create PAL data folder: " + dataFolder.getAbsolutePath());
+            ensureFolder(dataFolder, logger);
 
             if (!file.exists()) save(file, fileName, logger);
 
-            if (file.exists()) {
-                try (InputStream stream = Files.newInputStream(file.toPath());
-                     Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                    values.load(reader);
-                }
-            }
+            if (file.exists()) loadInto(values, file);
         } catch (IOException exception) {
             // Running on defaults is survivable; refusing to start over a config file is not.
             logger.warning("Could not read " + fileName + ", falling back to defaults: " + exception.getMessage());
         }
 
         return values;
+    }
+
+    /**
+     * Loads several default files as one view. An existing legacy file is read before any
+     * already-existing split file, so a server owner can migrate one section at a time.
+     */
+    @NotNull
+    public static Properties loadLayered(@NotNull File dataFolder, @NotNull String legacyFileName,
+                                         @NotNull String[] fileNames, @NotNull Logger logger) {
+        Properties values = new Properties();
+
+        for (String fileName : fileNames)
+            values.putAll(defaults(fileName, logger));
+
+        try {
+            ensureFolder(dataFolder, logger);
+
+            File legacy = new File(dataFolder, legacyFileName);
+            if (legacy.exists()) loadInto(values, legacy);
+
+            for (String fileName : fileNames) {
+                File file = new File(dataFolder, fileName);
+                boolean existed = file.exists();
+                if (!existed) save(file, fileName, logger);
+                if (existed) loadInto(values, file);
+            }
+        } catch (IOException exception) {
+            logger.warning("Could not read PAL mod configuration, falling back to defaults: " + exception.getMessage());
+        }
+
+        return values;
+    }
+
+    private static void ensureFolder(@NotNull File dataFolder, @NotNull Logger logger) {
+        if (!dataFolder.exists() && !dataFolder.mkdirs())
+            logger.warning("Could not create PAL data folder: " + dataFolder.getAbsolutePath());
+    }
+
+    private static void loadInto(@NotNull Properties values, @NotNull File file) throws IOException {
+        try (InputStream stream = Files.newInputStream(file.toPath());
+             Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            values.load(reader);
+        }
     }
 
     /** Copies the bundled file rather than writing keys back, so the comments survive. */

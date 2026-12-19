@@ -1,5 +1,7 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.auth.Pbkdf2PasswordHasher;
+import com.bitaspire.pal.auth.TwoFactorService;
 import com.bitaspire.pal.account.AccountService;
 import com.bitaspire.pal.auth.AuthService;
 import com.bitaspire.pal.bridge.BridgeService;
@@ -36,8 +38,8 @@ import java.util.logging.Logger;
 /**
  * PAL implementation for modded servers.
  * <p>
- * It lives in {@code com.bitaspire.pal} on purpose: the core services are
- * package-private and can only be constructed from this package.
+ * It lives in {@code com.bitaspire.pal} on purpose: that is where {@link PALHost} and the
+ * option types it hands back are declared.
  */
 public final class PALModHost implements PALApi, PALHost {
 
@@ -55,16 +57,14 @@ public final class PALModHost implements PALApi, PALHost {
     // so it has to be an in-memory lookup.
     private final Set<String> premiumNames = ConcurrentHashMap.newKeySet();
 
-    private StorageServiceImpl storageService;
-    private AccountServiceImpl accountService;
-    private AuthServiceImpl authService;
-    private SessionServiceImpl sessionService;
-    private PremiumServiceImpl premiumService;
-    private BridgeServiceImpl bridgeService;
-    private TwoFactorServiceImpl twoFactorService;
+    private StorageService storageService;
+    private AccountService accountService;
+    private AuthService authService;
+    private SessionService sessionService;
+    private PremiumService premiumService;
+    private BridgeService bridgeService;
+    private TwoFactorService twoFactorService;
 
-    @Getter
-    private final Configuration configuration = new ForgeConfiguration();
     @Getter
     private final IntegrationManager integrationManager = new NoIntegrations();
 
@@ -122,6 +122,12 @@ public final class PALModHost implements PALApi, PALHost {
         return config;
     }
 
+    @NotNull
+    @Override
+    public Configuration getConfiguration() {
+        return config().configuration();
+    }
+
     /** Starts routing proxy messages over the loader's channels. */
     public void bindTransport(@NotNull MessageTransport transport) {
         proxyMessages.bind(transport);
@@ -131,13 +137,13 @@ public final class PALModHost implements PALApi, PALHost {
         Api.api = this;
         config = ModConfig.load(dataFolder, LOGGER);
 
-        storageService = new StorageServiceImpl(this, this);
-        accountService = new AccountServiceImpl(this, this);
-        authService = new AuthServiceImpl(this, this);
-        sessionService = new SessionServiceImpl(this, this);
-        premiumService = new PremiumServiceImpl(this, this);
-        bridgeService = new BridgeServiceImpl(this, this);
-        twoFactorService = new TwoFactorServiceImpl(this, this);
+        storageService = new StorageService(this, this);
+        accountService = new AccountService(this, this);
+        authService = new AuthService(this, this);
+        sessionService = new SessionService(this, this);
+        premiumService = new PremiumService(this, this);
+        bridgeService = new BridgeService(this, this);
+        twoFactorService = new TwoFactorService(this, this);
 
         if (!storageService.register()) {
             LOGGER.severe("PAL storage could not be initialized.");
@@ -375,9 +381,9 @@ public final class PALModHost implements PALApi, PALHost {
 
     // ---------- two-factor ----------
     //
-    // The service's methods and its result type are package-private, and they speak in
-    // PlayerRef. Both live in this package, so the translation into something a command
-    // package can hold happens here rather than in each loader.
+    // The service speaks in PlayerRef, which is PAL's own type rather than a loader's, so
+    // the translation into something a command package can hold happens here rather than
+    // in each loader.
 
     public boolean hasPendingTwoFactor(@NotNull java.util.UUID playerId) {
         return twoFactorService != null && twoFactorService.hasPending(playerId);
@@ -420,8 +426,8 @@ public final class PALModHost implements PALApi, PALHost {
 
     @NotNull
     private java.util.concurrent.CompletionStage<ModReply> twoFactor(
-            @NotNull java.util.function.Function<TwoFactorServiceImpl,
-                    java.util.concurrent.CompletionStage<TwoFactorServiceImpl.TwoFactorResult>> action) {
+            @NotNull java.util.function.Function<TwoFactorService,
+                    java.util.concurrent.CompletionStage<TwoFactorService.TwoFactorResult>> action) {
         if (twoFactorService == null)
             return java.util.concurrent.CompletableFuture.completedFuture(ModReply.of("auth.not-available"));
 
@@ -429,7 +435,7 @@ public final class PALModHost implements PALApi, PALHost {
     }
 
     @NotNull
-    private static ModReply toReply(@NotNull TwoFactorServiceImpl.TwoFactorResult result) {
+    private static ModReply toReply(@NotNull TwoFactorService.TwoFactorResult result) {
         java.util.List<Object> placeholders = new java.util.ArrayList<>();
         for (java.util.Map.Entry<String, Object> entry : result.getPlaceholders().entrySet()) {
             placeholders.add(entry.getKey());
@@ -527,10 +533,7 @@ public final class PALModHost implements PALApi, PALHost {
         return value == null ? "never" : String.valueOf(value);
     }
 
-    /**
-     * Marks the account as PREMIUM and updates the cache. StoredAccount is package-private,
-     * which is why it is built here and not from the command package.
-     */
+    /** Marks the account as PREMIUM and updates the cache. */
     @NotNull
     public java.util.concurrent.CompletionStage<Boolean> markAccountPremium(
             @NotNull com.bitaspire.pal.account.PALAccount account) {
@@ -543,19 +546,6 @@ public final class PALModHost implements PALApi, PALHost {
             markPremium(account.getName());
             return true;
         });
-    }
-
-    private static final class ForgeConfiguration implements Configuration {
-
-        @Override public boolean isUpdateCheckEnabled() { return false; }
-        @Override public boolean isColoredConsole() { return false; }
-        @Override public boolean isShowPrefix() { return true; }
-        @Override public boolean isOverrideOp() { return false; }
-
-        @NotNull @Override public String getPrefixKey() { return "prefix"; }
-        @NotNull @Override public String getPrefix() { return "[PAL] "; }
-        @NotNull @Override public String getCenterPrefix() { return "<center>"; }
-        @NotNull @Override public String getLineSeparator() { return "\n"; }
     }
 
     /** FastLogin, Floodgate, LuckPerms and PlaceholderAPI do not exist on modded servers. */

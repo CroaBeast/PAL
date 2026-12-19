@@ -6,7 +6,6 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 dependencies {
     api(project(":api"))
-    api(project(":core"))
     api(project(":protocol:mojang"))
 
     // bStats has no Forge/Fabric module, only the base. ModMetrics wires it up.

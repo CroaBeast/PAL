@@ -53,6 +53,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Loader-free, which is the point: Forge, NeoForge, Fabric and Sponge all run this code. */
 class PreAuthGuardTest {
 
+    /** Non-null placeholder for fakes that override every method they are asked for. */
+    private static final PALApi NO_API = (PALApi) java.lang.reflect.Proxy.newProxyInstance(
+            PALApi.class.getClassLoader(),
+            new Class<?>[]{PALApi.class},
+            (proxy, method, args) -> { throw new UnsupportedOperationException(method.getName()); });
+
     private static final String SECRET = "a-real-secret";
 
     private final RecordingPlayers players = new RecordingPlayers();
@@ -386,7 +392,9 @@ class PreAuthGuardTest {
         }
     }
 
-    private static final class FakeSessions implements SessionService {
+    private static final class FakeSessions extends SessionService {
+
+        private FakeSessions() { super(NO_API, null); }
 
         private boolean authenticated = false;
         private final java.util.Set<UUID> createdFor = new java.util.HashSet<>();
@@ -422,7 +430,9 @@ class PreAuthGuardTest {
         }
     }
 
-    private static final class FakePremium implements PremiumService {
+    private static final class FakePremium extends PremiumService {
+
+        private FakePremium() { super(NO_API, null); }
 
         private IdentityResult identity = IdentityResult.unknown(IdentityProvider.NONE, "unset");
         private IdentityRequest lastRequest;
@@ -461,7 +471,7 @@ class PreAuthGuardTest {
 
         @NotNull @Override
         public AccountService getAccountService() {
-            return new AccountService() {
+            return new AccountService(NO_API, null) {
 
                 @NotNull @Override
                 public CompletionStage<Optional<PALAccount>> findById(@NotNull UUID uniqueId) {
