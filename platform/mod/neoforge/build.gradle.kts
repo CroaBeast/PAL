@@ -30,9 +30,6 @@ tasks.named("shadowJar") {
 
 loom {
     neoForge {}
-    mixin {
-        defaultRefmapName.set("pal.refmap.json")
-    }
 }
 
 java {
@@ -53,7 +50,7 @@ tasks.withType<Javadoc>().configureEach {
     }
 }
 
-val bundled = listOf(":api", ":core", ":protocol", ":protocol:mojang", ":platform:mod")
+val bundled = listOf(":api", ":protocol", ":protocol:mojang", ":platform:mod")
 
 tasks.named<Jar>("jar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

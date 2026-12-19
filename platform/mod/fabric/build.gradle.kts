@@ -14,6 +14,11 @@ val loaderVersion = property("fabric.loader.version") as String
 val fabricApiVersion = property("fabric.api.version") as String
 val javaVersion = JavaVersion.toVersion(property("java.version") as String)
 val javaRelease = javaVersion.majorVersion.toInt()
+val embeddedLibraries = configurations.create("embeddedLibraries") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+}
 
 // Minecraft ships unobfuscated from 26.1 on: there are no proguard mappings to resolve
 // and nothing to remap, so Loom registers neither the `mappings` configuration nor the
@@ -33,12 +38,6 @@ base {
 // jar with Minecraft inside.
 tasks.named("shadowJar") {
     enabled = false
-}
-
-loom {
-    mixin {
-        defaultRefmapName.set("pal.refmap.json")
-    }
 }
 
 // The root subprojects block pins 1.8. Minecraft needs 8 (1.14-1.16.5), 16 (1.17.1),
@@ -63,7 +62,7 @@ tasks.withType<Javadoc>().configureEach {
 
 // PAL's modules are plain jars with no mod metadata, so they are packed inside the
 // mod jar. Without this the mod starts and dies with NoClassDefFoundError.
-val bundled = listOf(":api", ":core", ":protocol", ":protocol:mojang", ":platform:mod")
+val bundled = listOf(":api", ":protocol", ":protocol:mojang", ":platform:mod")
 
 tasks.named<Jar>("jar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -72,6 +71,8 @@ tasks.named<Jar>("jar") {
         dependsOn(target.tasks.named("classes"))
         from(target.extensions.getByType<SourceSetContainer>()["main"].output)
     }
+    from({ embeddedLibraries.map { zipTree(it) } })
+    exclude("META-INF/*.RSA", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/maven/**")
 }
 
 // fabric.mod.json and pal.mixins.json are shared by every version, so the
@@ -112,8 +113,8 @@ dependencies {
     implementation("org.xerial:sqlite-jdbc:3.53.1.0")
     implementation("org.mindrot:jbcrypt:0.4")
     implementation("org.bstats:bstats-base:3.1.0")
-    include("org.xerial:sqlite-jdbc:3.53.1.0")
-    include("org.mindrot:jbcrypt:0.4")
+    embeddedLibraries("org.xerial:sqlite-jdbc:3.53.1.0")
+    embeddedLibraries("org.mindrot:jbcrypt:0.4")
     include("org.bstats:bstats-base:3.1.0")
 }
 }

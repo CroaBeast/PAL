@@ -3,7 +3,9 @@ package com.bitaspire.pal.fabric.net;
 import com.bitaspire.pal.mod.net.MessageTransport;
 // Used only from the >=1.20.5 branch. Do not let the IDE "optimize" it away:
 // The local matrix preprocessor comments the other branch out, so imports look unused.
+import com.bitaspire.pal.wire.HelloMessage;
 import com.bitaspire.pal.wire.RealmMessage;
+import com.bitaspire.pal.wire.StateMessage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
