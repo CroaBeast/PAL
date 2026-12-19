@@ -11,7 +11,12 @@
       "links": { "issues": "https://github.com/bitaspire/PAL/issues" },
       "contributors": [ { "name": "BitAspire" } ],
       "dependencies": [
-        { "id": "spongeapi", "version": "${sponge_api}", "load-order": "AFTER", "optional": false }
+        {
+          "id": "spongeapi",
+          "version": "${sponge_api_dependency}",
+          "load-order": "AFTER",
+          "optional": false
+        }
       ]
     }
   ]

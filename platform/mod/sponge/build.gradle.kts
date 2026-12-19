@@ -18,6 +18,7 @@ val mcVersion = property("minecraft.version") as String
 val mcRange = findProperty("pal.minecraft.range") as String? ?: mcVersion
 val artifactName = findProperty("pal.artifact.name") as String? ?: "PAL-Sponge-$mcRange"
 val spongeApiVersion = property("pal.sponge.api") as String
+val spongeApiDependency = findProperty("pal.sponge.api.dependency") as String? ?: spongeApiVersion
 val javaVersion = JavaVersion.toVersion(property("java.version") as String)
 val javaRelease = javaVersion.majorVersion.toInt()
 
@@ -99,6 +100,7 @@ tasks.processResources {
         "version" to project.version.toString(),
         "minecraft_version" to mcVersion,
         "sponge_api" to spongeApiVersion,
+        "sponge_api_dependency" to spongeApiDependency,
         "java_version" to javaVersion.majorVersion,
         "mixin_compat" to "JAVA_${javaVersion.majorVersion}"
     )

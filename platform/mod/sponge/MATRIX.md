@@ -17,8 +17,8 @@ representative Minecraft version.
 
 | Range | Minecraft | SpongeAPI | Java |
 | --- | --- | --- | --- |
-| legacy | 1.16.5 | 8.2.0 | 8 |
-| modern | 1.21-1.21.1 | 12.0.0 | 21 |
+| legacy | 1.8-1.20.6 | compile: 8.2.0; declares: `[8.0,9.0)` | 8 |
+| modern | 1.21-26.2 | compile: 12.0.0; declares: `[12.0,21.0)` | 21 |
 
 `reference` is not in that table: it ships nothing. `src/main/java` is not a source root of
 `legacy` or `modern`, since both compile their own preprocessed copy under
@@ -28,8 +28,7 @@ with no resolution. `reference` is a range whose source set *is* that tree, pinn
 disables `compileJava`, `processResources` and every jar task, so `gradlew build` does the
 same work it did before. Its Minecraft setup is the one `modern` already pulls.
 
-One block still resolves against the wrong version: the `>=1.19` arm in
-`PremiumGateMixin` is commented out even though 1.21.1 selects it.
+Both shipped Sponge ranges compile their preprocessed copy of the shared source tree.
 
 ## Why this stopped being one artifact
 
@@ -45,10 +44,11 @@ since API 8. Compiling against API 8 proved otherwise:
 In API 8 the handler is handed the connection and the player comes off `profile()`; from
 API 11 on it is handed a state, which for a joined player is the `ServerPlayer` itself.
 
-The SpongeAPI version is pinned per range because it tracks Minecraft one to one: API 8 is
-1.16.5, 9 is 1.17.1-1.18.2, 10 is 1.19.x, 11 is 1.20.x, 12 is 1.21-1.21.1, and so on up to
-20 for 26.2. The two ranges here are the two ends PAL is built against; a server on a
-version in between runs the artifact whose API line matches it.
+The compile-time SpongeAPI version is pinned per range, but the plugin metadata declares
+a Maven version range. Sponge accepts that in `sponge_plugins.json`, and it keeps the loader
+from rejecting a compatible API line only because PAL was compiled against one representative
+release. API 8 covers the legacy artifact from 1.8 through 1.20.6. Modern starts at API 12 (1.21-1.21.1) and stays
+open through API 20, the 26.2 line, with the next major excluded.
 
 ## Minecraft, and why
 
