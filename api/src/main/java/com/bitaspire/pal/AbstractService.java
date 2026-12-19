@@ -1,12 +1,15 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.storage.StorageService;
+import org.jetbrains.annotations.ApiStatus;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-abstract class AbstractService {
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@ApiStatus.Internal
+public abstract class AbstractService {
 
     @NotNull
     protected final PALApi api;
@@ -21,5 +24,10 @@ abstract class AbstractService {
     public boolean unregister() {
         registered = false;
         return true;
+    }
+
+    @NotNull
+    protected StorageService storage() {
+        return api.getStorageService();
     }
 }

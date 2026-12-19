@@ -24,7 +24,7 @@ public final class StorageSettings {
     private final boolean ssl;
 
     @NotNull
-    String table(@NotNull String name) {
+    public String table(@NotNull String name) {
         return tablePrefix + name;
     }
 

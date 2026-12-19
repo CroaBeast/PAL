@@ -1,6 +1,7 @@
-package com.bitaspire.pal;
+package com.bitaspire.pal.auth;
 
-import com.bitaspire.pal.auth.AuthResult;
+import com.bitaspire.pal.AuthOptions;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

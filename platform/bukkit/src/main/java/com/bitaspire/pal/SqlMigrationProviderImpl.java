@@ -1,7 +1,9 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.storage.StorageService;
 import com.bitaspire.pal.account.AccountUniqueIds;
 import com.bitaspire.pal.account.PALAccount;
+import com.bitaspire.pal.auth.PasswordHash;
 import com.bitaspire.pal.migration.MigrationProvider;
 import com.bitaspire.pal.migration.MigrationResult;
 import com.bitaspire.pal.storage.StorageType;
@@ -36,7 +38,7 @@ final class SqlMigrationProviderImpl implements MigrationProvider {
     private final PALPlugin plugin;
 
     @NotNull
-    private final StorageServiceImpl storage;
+    private final StorageService storage;
 
     @NotNull
     private final MigrationProviderOptions options;
@@ -61,7 +63,7 @@ final class SqlMigrationProviderImpl implements MigrationProvider {
     @NotNull
     public CompletionStage<MigrationResult> migrate() {
         if (!options.isEnabled())
-            return CompletableFuture.completedFuture(MigrationResultImpl.failure("Migration provider is disabled."));
+            return CompletableFuture.completedFuture(MigrationResult.failure("Migration provider is disabled."));
 
         return CompletableFuture.<MigrationResult>supplyAsync(() -> {
             int accounts = 0;
@@ -90,12 +92,12 @@ final class SqlMigrationProviderImpl implements MigrationProvider {
                     }
                 }
 
-                return MigrationResultImpl.success(accounts, 0, skipped, failed,
+                return MigrationResult.success(accounts, 0, skipped, failed,
                         "Imported " + accounts + " accounts from " + getName() + ".");
             } catch (Exception exception) {
                 throw new CompletionException(exception);
             }
-        }, executor).exceptionally(throwable -> MigrationResultImpl.failure(Throwables.describe(throwable)));
+        }, executor).exceptionally(throwable -> MigrationResult.failure(Throwables.describe(throwable)));
     }
 
     @NotNull
@@ -132,7 +134,7 @@ final class SqlMigrationProviderImpl implements MigrationProvider {
 
             String password = value(result, options.getPasswordColumn());
             if (password != null && !password.trim().isEmpty()) {
-                storage.savePasswordHash(uniqueId, new StoredPasswordHash(
+                storage.savePasswordHash(uniqueId, new PasswordHash(
                         options.getPasswordAlgorithm(),
                         password,
                         1

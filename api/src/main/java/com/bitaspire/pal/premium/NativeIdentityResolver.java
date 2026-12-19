@@ -1,5 +1,7 @@
-package com.bitaspire.pal;
+package com.bitaspire.pal.premium;
 
+import com.bitaspire.pal.PALApi;
+import com.bitaspire.pal.PremiumOptions;
 import com.bitaspire.pal.identity.IdentityMode;
 import com.bitaspire.pal.identity.IdentityProvider;
 import com.bitaspire.pal.identity.IdentityRequest;
@@ -19,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class NativeIdentityResolverImpl implements IdentityResolver {
+final class NativeIdentityResolver implements IdentityResolver {
 
     private final PALApi api;
     private final PremiumOptions options;

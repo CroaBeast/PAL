@@ -1,6 +1,6 @@
 package com.bitaspire.pal;
 
-import lombok.AccessLevel;
+import org.jetbrains.annotations.ApiStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -9,8 +9,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Getter
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
-final class StoredTwoFactor {
+@AllArgsConstructor
+@ApiStatus.Internal
+public final class StoredTwoFactor {
 
     @NotNull
     private final UUID uniqueId;

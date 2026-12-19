@@ -1,7 +1,6 @@
-package com.bitaspire.pal;
+package com.bitaspire.pal.bridge;
 
 import com.bitaspire.pal.auth.AuthSource;
-import com.bitaspire.pal.bridge.BridgeSession;
 import com.bitaspire.pal.wire.BridgeCodec;
 import com.bitaspire.pal.wire.BridgePayload;
 import org.jetbrains.annotations.NotNull;

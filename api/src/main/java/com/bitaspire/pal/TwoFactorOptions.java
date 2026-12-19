@@ -22,7 +22,7 @@ public final class TwoFactorOptions {
     private final int maxAttempts;
 
     @NotNull
-    static TwoFactorOptions defaults() {
+    public static TwoFactorOptions defaults() {
         return new TwoFactorOptions(false, true, true, "pal.security.2fa.required",
                 "PAL", 6, 30, 1, 8, 5);
     }

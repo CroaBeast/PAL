@@ -13,7 +13,7 @@ pluginManagement {
 rootProject.name = "PAL"
 
 include(
-    "api", "core",
+    "api",
     "protocol",
     "protocol:mojang",
     "protocol:bukkit",

@@ -16,7 +16,7 @@ public final class SessionOptions {
     private final boolean bindName;
 
     @NotNull
-    static SessionOptions defaults() {
+    public static SessionOptions defaults() {
         return new SessionOptions(true, 30, true, true);
     }
 }

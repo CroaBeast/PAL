@@ -5,7 +5,7 @@ import lombok.Getter;
 import me.croabeast.file.ConfigurableFile;
 
 @Getter
-final class PALConfig implements Configuration {
+final class BukkitConfiguration implements Configuration {
 
     private boolean updateCheckEnabled = true;
     private boolean coloredConsole = true;
@@ -17,7 +17,7 @@ final class PALConfig implements Configuration {
     private String centerPrefix = "<C>";
     private String lineSeparator = "<n>";
 
-    PALConfig(PALPlugin plugin) {
+    BukkitConfiguration(PALPlugin plugin) {
         try {
             ConfigurableFile file = new ConfigurableFile(plugin, "config");
             file.saveDefaults();

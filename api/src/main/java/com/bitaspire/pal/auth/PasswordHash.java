@@ -1,14 +1,18 @@
 package com.bitaspire.pal.auth;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
-public interface PasswordHash {
+@Getter
+@AllArgsConstructor
+public final class PasswordHash {
 
     @NotNull
-    String getAlgorithm();
+    private final String algorithm;
 
     @NotNull
-    String getEncoded();
+    private final String encoded;
 
-    int getVersion();
+    private final int version;
 }

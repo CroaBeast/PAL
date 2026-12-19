@@ -1,11 +1,13 @@
 package com.bitaspire.pal;
 
+import org.jetbrains.annotations.ApiStatus;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @UtilityClass
-class Throwables {
+@ApiStatus.Internal
+public class Throwables {
 
     /**
      * The message of the deepest cause.
@@ -15,7 +17,7 @@ class Throwables {
      * actually went wrong, which is what belongs in a log line.
      */
     @Nullable
-    String rootMessage(@NotNull Throwable throwable) {
+    public static String rootMessage(@NotNull Throwable throwable) {
         Throwable current = throwable;
         while (current.getCause() != null) current = current.getCause();
         return current.getMessage();
@@ -26,7 +28,7 @@ class Throwables {
      * back to its type. For text that reaches a user rather than a log line.
      */
     @NotNull
-    String describe(@NotNull Throwable throwable) {
+    public static String describe(@NotNull Throwable throwable) {
         Throwable current = throwable;
         while (current.getCause() != null) current = current.getCause();
 

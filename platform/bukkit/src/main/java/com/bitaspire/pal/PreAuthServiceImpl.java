@@ -1,5 +1,6 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.bridge.BridgeService;
 import com.bitaspire.pal.wire.HelloMessage;
 import com.bitaspire.pal.wire.Realm;
 import com.bitaspire.pal.wire.RealmMessage;
@@ -33,7 +34,6 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.messaging.PluginMessageListener;
@@ -55,6 +55,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 
+@SuppressWarnings({"deprecation", "removal"})
 final class PreAuthServiceImpl extends AbstractService implements PluginMessageListener {
 
     private final Map<UUID, PreAuthState> states = new ConcurrentHashMap<>();
@@ -413,7 +414,7 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
                 && account.getType() == PALAccount.Type.OFFLINE
                 && identity.isVerified()
                 && identity.getUniqueId() != null
-                && ((PremiumServiceImpl) api.getPremiumService()).options().isUpgradeOfflineOnVerifiedPremium();
+                && api.getPremiumService().options().isUpgradeOfflineOnVerifiedPremium();
     }
 
     @NotNull
@@ -438,7 +439,7 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
     }
 
     private boolean isAutoLoginEnabled(@NotNull PALAccount.Type type) {
-        PremiumOptions options = ((PremiumServiceImpl) api.getPremiumService()).options();
+        PremiumOptions options = api.getPremiumService().options();
         switch (type) {
             case PREMIUM:
                 return options.isPremiumAutoLogin();
@@ -648,7 +649,7 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
 
     private boolean isDirectBackendBlocked(@NotNull Player player) {
         InetAddress current = address(player);
-        return current != null && ((BridgeServiceImpl) api.getBridgeService()).blocksDirectBackend(current);
+        return current != null && api.getBridgeService().blocksDirectBackend(current);
     }
 
     @Nullable
@@ -801,9 +802,9 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
             if (block(event.getPlayer(), "pre-auth.item", realm)) event.setCancelled(true);
         }
 
-        @SuppressWarnings("deprecation")
+        @SuppressWarnings({"deprecation", "removal"})
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-        private void onPickup(PlayerPickupItemEvent event) {
+        private void onPickup(org.bukkit.event.player.PlayerPickupItemEvent event) {
             Realm realm = realm(event.getPlayer());
             if (!options.realm(realm).getRestrictions().isItemPickup()) return;
             if (block(event.getPlayer(), "pre-auth.item", realm)) event.setCancelled(true);

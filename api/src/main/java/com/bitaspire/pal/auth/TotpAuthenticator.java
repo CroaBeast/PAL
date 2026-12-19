@@ -1,4 +1,4 @@
-package com.bitaspire.pal;
+package com.bitaspire.pal.auth;
 
 import org.jetbrains.annotations.NotNull;
 

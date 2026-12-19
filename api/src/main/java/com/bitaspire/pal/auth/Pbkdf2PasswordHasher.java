@@ -1,7 +1,5 @@
-package com.bitaspire.pal;
+package com.bitaspire.pal.auth;
 
-import com.bitaspire.pal.auth.PasswordHash;
-import com.bitaspire.pal.auth.PasswordHasher;
 import org.mindrot.jbcrypt.BCrypt;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,7 +11,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Locale;
 
-final class Pbkdf2PasswordHasher implements PasswordHasher {
+public final class Pbkdf2PasswordHasher implements PasswordHasher {
 
     private static final String ALGORITHM = "PBKDF2_SHA256";
     private static final String LEGACY_PREFIX = "LEGACY_";
@@ -34,7 +32,7 @@ final class Pbkdf2PasswordHasher implements PasswordHasher {
         String encoded = ITERATIONS + "$" + Base64.getEncoder().encodeToString(salt) + "$" +
                 Base64.getEncoder().encodeToString(derived);
 
-        return new StoredPasswordHash(ALGORITHM, encoded, VERSION);
+        return new PasswordHash(ALGORITHM, encoded, VERSION);
     }
 
     @Override

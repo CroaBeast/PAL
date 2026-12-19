@@ -1,23 +1,134 @@
 package com.bitaspire.pal.premium;
 
+import com.bitaspire.pal.AbstractService;
+import com.bitaspire.pal.PALApi;
+import com.bitaspire.pal.PALHost;
+import com.bitaspire.pal.PremiumOptions;
+import com.bitaspire.pal.identity.IdentityProvider;
 import com.bitaspire.pal.identity.IdentityRequest;
+import com.bitaspire.pal.identity.IdentityResolver;
 import com.bitaspire.pal.identity.IdentityResult;
+import com.bitaspire.pal.identity.IdentityType;
+import com.bitaspire.pal.integration.Integration;
+import com.bitaspire.pal.protocol.mojang.MojangProfileClient;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetAddress;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
-public interface PremiumService {
-
-    boolean isFastLoginAvailable();
-
-    boolean isNativeResolverAvailable();
-
-    boolean isBedrockDetectionAvailable();
+public class PremiumService extends AbstractService {
 
     @NotNull
-    CompletionStage<IdentityResult> resolveIdentity(@NotNull IdentityRequest request);
+    private final PALHost host;
+
+    private final MojangProfileClient profileClient = new MojangProfileClient();
+    private PremiumOptions options;
+    private List<IdentityResolver> resolvers = Collections.emptyList();
+
+    public PremiumService(@NotNull PALApi api, @NotNull PALHost host) {
+        super(api);
+        this.host = host;
+    }
+
+    @Override
+    public boolean register() {
+        super.register();
+        reload();
+        return true;
+    }
+
+    public void reload() {
+        options = host.loadPremiumOptions();
+
+        List<IdentityResolver> nextResolvers = new ArrayList<>(host.platformIdentityResolvers(options));
+        nextResolvers.add(new NativeIdentityResolver(api, options, profileClient));
+
+        resolvers = Collections.unmodifiableList(nextResolvers);
+    }
 
     @NotNull
-    CompletionStage<LookupResult> resolve(@NotNull String name, @NotNull InetAddress address);
+    public PremiumOptions options() {
+        if (options == null) reload();
+        return options;
+    }
+
+    public boolean isFastLoginAvailable() {
+        return api.getIntegrationManager().isEnabled(Integration.Type.FAST_LOGIN);
+    }
+
+    public boolean isNativeResolverAvailable() {
+        return options != null && options.isNativeResolverEnabled();
+    }
+
+    public boolean isBedrockDetectionAvailable() {
+        return options != null
+                && options.isFloodgateEnabled()
+                && api.getIntegrationManager().isEnabled(Integration.Type.FLOODGATE);
+    }
+
+    @NotNull
+    public CompletionStage<IdentityResult> resolveIdentity(@NotNull IdentityRequest request) {
+        if (options == null) reload();
+
+        CompletableFuture<IdentityResult> chain = CompletableFuture.completedFuture(
+                IdentityResult.unknown(IdentityProvider.NONE, "No resolver has handled this identity yet")
+        );
+
+        for (IdentityResolver resolver : resolvers) {
+            if (!resolver.isAvailable()) continue;
+
+            chain = chain.thenCompose(current -> {
+                if (current.isDecisive()) return CompletableFuture.completedFuture(current);
+
+                return resolver.resolve(request)
+                        .exceptionally(throwable -> IdentityResult.unknown(
+                                resolver.getProvider(),
+                                throwable.getCause() == null ? throwable.getMessage() : throwable.getCause().getMessage()
+                        ));
+            }).toCompletableFuture();
+        }
+
+        return chain.thenApply(result -> result.isDecisive()
+                ? result
+                : IdentityResult.offline(IdentityProvider.PAL_NATIVE, request.getName(), result.getReason()));
+    }
+
+    @NotNull
+    public CompletionStage<LookupResult> resolve(@NotNull String name, @NotNull InetAddress address) {
+        return resolveIdentity(IdentityRequest.of(name, address)).thenApply(identity -> {
+            PremiumProvider provider = toPremiumProvider(identity.getProvider());
+
+            if (identity.getType() == IdentityType.JAVA_PREMIUM
+                    && identity.isVerified()
+                    && identity.getUniqueId() != null
+                    && identity.getName() != null) {
+                return LookupResult.premium(provider, identity.getUniqueId(), identity.getName());
+            }
+
+            if (identity.isPremiumNameExists()) {
+                return LookupResult.offline(provider, "Premium name exists, but ownership was not verified");
+            }
+
+            return LookupResult.offline(provider, identity.getReason());
+        });
+    }
+
+    private PremiumProvider toPremiumProvider(IdentityProvider provider) {
+        switch (provider) {
+            case FAST_LOGIN:
+                return PremiumProvider.FAST_LOGIN;
+            case MANUAL:
+                return PremiumProvider.MANUAL;
+            case PAL_NATIVE:
+            case FLOODGATE:
+                return PremiumProvider.PAL;
+            case NONE:
+            default:
+                return PremiumProvider.NONE;
+        }
+    }
 }

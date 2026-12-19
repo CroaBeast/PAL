@@ -1,5 +1,7 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.auth.Pbkdf2PasswordHasher;
+import com.bitaspire.pal.storage.StorageService;
 import com.bitaspire.pal.auth.AuthSource;
 import com.bitaspire.pal.auth.PasswordHash;
 import com.bitaspire.pal.migration.MigrationProvider;
@@ -284,23 +286,14 @@ final class PALAdminSubCommand extends SubCommand {
             }
 
             if (!result.isSuccessful()) {
-                String message = result instanceof MigrationResultImpl ? ((MigrationResultImpl) result).getMessage() : "unknown error";
-                root.send(sender, "migration.failed", placeholders("reason", message));
+                root.send(sender, "migration.failed", placeholders("reason", result.getMessage()));
                 return;
-            }
-
-            String skipped = "0";
-            String failed = "0";
-            if (result instanceof MigrationResultImpl) {
-                MigrationResultImpl impl = (MigrationResultImpl) result;
-                skipped = String.valueOf(impl.getSkipped());
-                failed = String.valueOf(impl.getFailed());
             }
 
             root.send(sender, "migration.completed-detail", placeholders(
                     "accounts", result.getAccounts(),
-                    "skipped", skipped,
-                    "failed", failed
+                    "skipped", String.valueOf(result.getSkipped()),
+                    "failed", String.valueOf(result.getFailed())
             ));
         }));
 
@@ -308,8 +301,8 @@ final class PALAdminSubCommand extends SubCommand {
     }
 
     @NotNull
-    private StorageServiceImpl storage(@NotNull PALPlugin plugin) {
-        return (StorageServiceImpl) plugin.getStorageService();
+    private StorageService storage(@NotNull PALPlugin plugin) {
+        return plugin.getStorageService();
     }
 
     @Nullable

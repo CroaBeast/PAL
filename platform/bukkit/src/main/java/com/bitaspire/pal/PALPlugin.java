@@ -1,5 +1,6 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.auth.TwoFactorService;
 import com.bitaspire.pal.account.AccountService;
 import com.bitaspire.pal.event.PALAccountCreateEvent;
 import com.bitaspire.pal.event.PALAccountDeleteEvent;
@@ -28,19 +29,19 @@ public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
     private GlobalScheduler scheduler;
 
     private PALLibrary library;
-    private PALConfig configuration;
+    private BukkitConfiguration configuration;
     private MessageServiceImpl messageService;
 
     private ConfigurationServiceImpl configurationService;
     private IdentityHookServiceImpl identityHookService;
-    private AccountServiceImpl accountService;
-    private AuthServiceImpl authService;
-    private SessionServiceImpl sessionService;
+    private AccountService accountService;
+    private AuthService authService;
+    private SessionService sessionService;
     private PreAuthServiceImpl preAuthService;
-    private TwoFactorServiceImpl twoFactorService;
-    private StorageServiceImpl storageService;
-    private PremiumServiceImpl premiumService;
-    private BridgeServiceImpl bridgeService;
+    private TwoFactorService twoFactorService;
+    private StorageService storageService;
+    private PremiumService premiumService;
+    private BridgeService bridgeService;
     private ProtocolServiceImpl protocolService;
     private MigrationServiceImpl migrationService;
 
@@ -57,21 +58,21 @@ public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
         configurationService.saveDefaults();
         configurationService.validate();
 
-        configuration = new PALConfig(this);
+        configuration = new BukkitConfiguration(this);
         messageService = new MessageServiceImpl(this);
         library = new PALLibrary(this);
         library.reload();
 
         integrationManager = new IntegrationManagerImpl(this);
         identityHookService = new IdentityHookServiceImpl(this);
-        accountService = new AccountServiceImpl(this, this);
-        authService = new AuthServiceImpl(this, this);
-        sessionService = new SessionServiceImpl(this, this);
+        accountService = new AccountService(this, this);
+        authService = new AuthService(this, this);
+        sessionService = new SessionService(this, this);
         preAuthService = new PreAuthServiceImpl(this);
-        twoFactorService = new TwoFactorServiceImpl(this, this);
-        storageService = new StorageServiceImpl(this, this);
-        premiumService = new PremiumServiceImpl(this, this);
-        bridgeService = new BridgeServiceImpl(this, this);
+        twoFactorService = new TwoFactorService(this, this);
+        storageService = new StorageService(this, this);
+        premiumService = new PremiumService(this, this);
+        bridgeService = new BridgeService(this, this);
         protocolService = new ProtocolServiceImpl(this);
         migrationService = new MigrationServiceImpl(this);
 
@@ -124,7 +125,7 @@ public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
     @Override
     public void reload() {
         configurationService.reload();
-        configuration = new PALConfig(this);
+        configuration = new BukkitConfiguration(this);
         if (messageService != null) messageService.reload();
         library.reload();
 
@@ -298,7 +299,7 @@ public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
     }
 
     @NotNull
-    TwoFactorServiceImpl getTwoFactorService() {
+    TwoFactorService getTwoFactorService() {
         return twoFactorService;
     }
 

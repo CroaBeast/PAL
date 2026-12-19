@@ -2,19 +2,17 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.file.DuplicatesStrategy
 
 val apiProject = project(":api")
-val coreProject = project(":core")
 val protocolProject = project(":protocol")
 val protocolMojangProject = project(":protocol:mojang")
 val protocolBukkitProject = project(":protocol:bukkit")
-val takionShaded: Configuration by configurations.creating
-val legacyHashers: Configuration by configurations.creating
-val bStats: Configuration by configurations.creating
+val takionShaded = configurations.create("takionShaded")
+val legacyHashers = configurations.create("legacyHashers")
+val bStats = configurations.create("bStats")
 
 dependencies {
-    implementation(apiProject)
-    implementation(coreProject)
-    implementation(protocolMojangProject)
-    implementation(protocolBukkitProject)
+    implementation(project(":api"))
+    implementation(project(":protocol:mojang"))
+    implementation(project(":protocol:bukkit"))
     implementation("org.mindrot:jbcrypt:0.4")
 
     compileOnly("org.spigotmc:spigot-api:1.16.5-R0.1-SNAPSHOT")
@@ -32,7 +30,6 @@ dependencies {
 }
 
 val apiMainOutput = apiProject.extensions.getByType<SourceSetContainer>()["main"].output
-val coreMainOutput = coreProject.extensions.getByType<SourceSetContainer>()["main"].output
 val protocolMainOutput = protocolProject.extensions.getByType<SourceSetContainer>()["main"].output
 val protocolMojangMainOutput = protocolMojangProject.extensions.getByType<SourceSetContainer>()["main"].output
 val protocolBukkitMainOutput = protocolBukkitProject.extensions.getByType<SourceSetContainer>()["main"].output
@@ -47,12 +44,10 @@ tasks.named<ShadowJar>("shadowJar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     dependsOn(apiProject.tasks.named("classes"))
-    dependsOn(coreProject.tasks.named("classes"))
     dependsOn(protocolProject.tasks.named("classes"))
     dependsOn(protocolMojangProject.tasks.named("classes"))
     dependsOn(protocolBukkitProject.tasks.named("classes"))
     from(apiMainOutput)
-    from(coreMainOutput)
     from(protocolMainOutput)
     from(protocolMojangMainOutput)
     from(protocolBukkitMainOutput)

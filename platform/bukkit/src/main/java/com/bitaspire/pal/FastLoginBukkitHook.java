@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+@SuppressWarnings({"deprecation", "removal"})
 final class FastLoginBukkitHook implements Listener {
 
     @NotNull

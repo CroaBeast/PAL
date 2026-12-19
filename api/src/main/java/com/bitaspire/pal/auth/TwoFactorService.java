@@ -1,9 +1,14 @@
-package com.bitaspire.pal;
+package com.bitaspire.pal.auth;
+
+import com.bitaspire.pal.AbstractService;
+import com.bitaspire.pal.PALApi;
+import com.bitaspire.pal.PALHost;
+import com.bitaspire.pal.PlayerRef;
+import com.bitaspire.pal.StoredBackupCode;
+import com.bitaspire.pal.StoredTwoFactor;
+import com.bitaspire.pal.TwoFactorOptions;
 
 import com.bitaspire.pal.account.PALAccount;
-import com.bitaspire.pal.auth.AuthSource;
-import com.bitaspire.pal.auth.PasswordHash;
-import com.bitaspire.pal.auth.PasswordHasher;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,7 +29,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 
-final class TwoFactorServiceImpl extends AbstractService {
+public class TwoFactorService extends AbstractService {
 
     @NotNull
     private final PALHost host;
@@ -37,7 +42,7 @@ final class TwoFactorServiceImpl extends AbstractService {
 
     private TwoFactorOptions options = TwoFactorOptions.defaults();
 
-    TwoFactorServiceImpl(@NotNull PALApi api, @NotNull PALHost host) {
+    public TwoFactorService(@NotNull PALApi api, @NotNull PALHost host) {
         super(api);
         this.host = host;
     }
@@ -49,7 +54,7 @@ final class TwoFactorServiceImpl extends AbstractService {
         return true;
     }
 
-    void reload() {
+    public void reload() {
         options = host.loadTwoFactorOptions();
     }
 
@@ -61,7 +66,7 @@ final class TwoFactorServiceImpl extends AbstractService {
     }
 
     @NotNull
-    CompletionStage<Boolean> beginLogin(
+    public CompletionStage<Boolean> beginLogin(
             @NotNull UUID playerId,
             @NotNull String playerName,
             @NotNull PALAccount account,
@@ -79,23 +84,23 @@ final class TwoFactorServiceImpl extends AbstractService {
         });
     }
 
-    boolean hasPending(@NotNull UUID playerId) {
+    public boolean hasPending(@NotNull UUID playerId) {
         return challenges.containsKey(playerId);
     }
 
-    void clear(@NotNull UUID playerId) {
+    public void clear(@NotNull UUID playerId) {
         challenges.remove(playerId);
         setups.remove(playerId);
     }
 
     @NotNull
-    CompletionStage<Boolean> isEnabled(@NotNull UUID accountId) {
+    public CompletionStage<Boolean> isEnabled(@NotNull UUID accountId) {
         if (!options.isEnabled()) return CompletableFuture.completedFuture(false);
         return storage().findTwoFactor(accountId).thenApply(Optional::isPresent);
     }
 
     @NotNull
-    CompletionStage<TwoFactorResult> verifyPending(@NotNull PlayerRef player, @NotNull String code, boolean recovery) {
+    public CompletionStage<TwoFactorResult> verifyPending(@NotNull PlayerRef player, @NotNull String code, boolean recovery) {
         PendingChallenge challenge = challenges.get(player.getUniqueId());
         if (challenge == null) return completed("security.two-factor-no-pending");
 
@@ -121,7 +126,7 @@ final class TwoFactorServiceImpl extends AbstractService {
     }
 
     @NotNull
-    CompletionStage<TwoFactorResult> startSetup(@NotNull PlayerRef player) {
+    public CompletionStage<TwoFactorResult> startSetup(@NotNull PlayerRef player) {
         if (!options.isEnabled() || !options.isTotp()) return completed("security.two-factor-disabled");
 
         return currentAccount(player).thenCompose(account -> {
@@ -145,7 +150,7 @@ final class TwoFactorServiceImpl extends AbstractService {
     }
 
     @NotNull
-    CompletionStage<TwoFactorResult> confirmSetup(@NotNull PlayerRef player, @NotNull String code) {
+    public CompletionStage<TwoFactorResult> confirmSetup(@NotNull PlayerRef player, @NotNull String code) {
         PendingSetup setup = setups.get(player.getUniqueId());
         if (setup == null) return completed("security.two-factor-no-setup");
 
@@ -176,7 +181,7 @@ final class TwoFactorServiceImpl extends AbstractService {
     }
 
     @NotNull
-    CompletionStage<TwoFactorResult> disable(@NotNull PlayerRef player, @NotNull String code) {
+    public CompletionStage<TwoFactorResult> disable(@NotNull PlayerRef player, @NotNull String code) {
         if (!options.isEnabled()) return completed("security.two-factor-disabled");
 
         return currentAccount(player).thenCompose(account -> {
@@ -209,7 +214,7 @@ final class TwoFactorServiceImpl extends AbstractService {
     }
 
     @NotNull
-    CompletionStage<Void> delete(@NotNull UUID accountId) {
+    public CompletionStage<Void> delete(@NotNull UUID accountId) {
         challenges.values().removeIf(challenge -> challenge.getAccount().getUniqueId().equals(accountId));
         setups.values().removeIf(setup -> setup.getAccount().getUniqueId().equals(accountId));
         return storage().deleteTwoFactor(accountId);
@@ -328,13 +333,9 @@ final class TwoFactorServiceImpl extends AbstractService {
     }
 
     @NotNull
-    private StorageServiceImpl storage() {
-        return (StorageServiceImpl) api.getStorageService();
-    }
-
     @Getter
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
-    static final class TwoFactorResult {
+    public static final class TwoFactorResult {
 
         private final boolean successful;
         @NotNull

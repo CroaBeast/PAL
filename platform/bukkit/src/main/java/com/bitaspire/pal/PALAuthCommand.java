@@ -1,5 +1,7 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.auth.TwoFactorService;
+import com.bitaspire.pal.storage.StorageService;
 import com.bitaspire.pal.account.AccountCreateRequest;
 import com.bitaspire.pal.account.AccountResult;
 import com.bitaspire.pal.account.PALAccount;
@@ -196,10 +198,10 @@ final class PALAuthCommand extends PALCommand {
 
                 if (args.length < offset + 2) return completed(CommandResult.message("cracked.password-required"));
 
-                AuthResult validation = ((AuthServiceImpl) plugin.getAuthService()).validateNewPassword(player.getName(), args[offset], args[offset + 1]);
+                AuthResult validation = plugin.getAuthService().validateNewPassword(player.getName(), args[offset], args[offset + 1]);
                 if (validation != null) return completed(CommandResult.message(message(validation)));
 
-                PasswordHash nextHash = ((AuthServiceImpl) plugin.getAuthService()).hashPassword(args[offset]);
+                PasswordHash nextHash = plugin.getAuthService().hashPassword(args[offset]);
                 return switchAccount(player, account, create, nextHash, AuthSource.COMMAND, "cracked.enabled");
             });
         }).thenAccept(result -> reply(player, result));
@@ -211,7 +213,7 @@ final class PALAuthCommand extends PALCommand {
         if (args.length < 1) return usage(player);
 
         String action = args[0].toLowerCase();
-        CompletionStage<TwoFactorServiceImpl.TwoFactorResult> stage;
+        CompletionStage<TwoFactorService.TwoFactorResult> stage;
 
         switch (action) {
             case "setup":
@@ -311,7 +313,7 @@ final class PALAuthCommand extends PALCommand {
         plugin.getScheduler().runTask(() -> send(player, result.getMessageKey(), result.getPlaceholders()));
     }
 
-    private void reply(@NotNull Player player, @NotNull TwoFactorServiceImpl.TwoFactorResult result) {
+    private void reply(@NotNull Player player, @NotNull TwoFactorService.TwoFactorResult result) {
         plugin.getScheduler().runTask(() -> send(player, result.getMessageKey(), result.getPlaceholders()));
     }
 
@@ -361,8 +363,8 @@ final class PALAuthCommand extends PALCommand {
     }
 
     @NotNull
-    private StorageServiceImpl storage() {
-        return (StorageServiceImpl) plugin.getStorageService();
+    private StorageService storage() {
+        return plugin.getStorageService();
     }
 
     @Nullable

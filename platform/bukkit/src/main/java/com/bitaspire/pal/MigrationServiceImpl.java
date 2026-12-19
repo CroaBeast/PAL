@@ -83,18 +83,18 @@ final class MigrationServiceImpl extends AbstractService {
     @NotNull
     CompletionStage<MigrationResult> migrate(@NotNull String provider) {
         if (!options.isEnabled()) {
-            return CompletableFuture.completedFuture(MigrationResultImpl.failure("Migrations are disabled in storage.yml."));
+            return CompletableFuture.completedFuture(MigrationResult.failure("Migrations are disabled in storage.yml."));
         }
 
         if ("all".equalsIgnoreCase(provider)) return migrateAll();
 
         MigrationProvider migrationProvider = providers.get(key(provider));
         if (migrationProvider == null) {
-            return CompletableFuture.completedFuture(MigrationResultImpl.failure("Unknown migration provider: " + provider));
+            return CompletableFuture.completedFuture(MigrationResult.failure("Unknown migration provider: " + provider));
         }
 
         if (!migrationProvider.isAvailable()) {
-            return CompletableFuture.completedFuture(MigrationResultImpl.failure("Migration provider is not available: " + provider));
+            return CompletableFuture.completedFuture(MigrationResult.failure("Migration provider is not available: " + provider));
         }
 
         return backup().thenCompose(ignored -> migrationProvider.migrate())
@@ -153,10 +153,6 @@ final class MigrationServiceImpl extends AbstractService {
         return (PALPlugin) api;
     }
 
-    private StorageServiceImpl storage() {
-        return (StorageServiceImpl) api.getStorageService();
-    }
-
     @NotNull
     private String key(@NotNull String value) {
         return value.toLowerCase(Locale.ROOT);
@@ -172,16 +168,14 @@ final class MigrationServiceImpl extends AbstractService {
         void add(@NotNull MigrationResult result) {
             accounts += result.getAccounts();
             sessions += result.getSessions();
-            if (result instanceof MigrationResultImpl) {
-                skipped += ((MigrationResultImpl) result).getSkipped();
-                failed += ((MigrationResultImpl) result).getFailed();
-                messages.add(((MigrationResultImpl) result).getMessage());
-            }
+            skipped += result.getSkipped();
+            failed += result.getFailed();
+            messages.add(result.getMessage());
         }
 
         @NotNull
         MigrationResult toResult() {
-            return MigrationResultImpl.success(accounts, sessions, skipped, failed, String.join(" ", messages));
+            return MigrationResult.success(accounts, sessions, skipped, failed, String.join(" ", messages));
         }
     }
 }

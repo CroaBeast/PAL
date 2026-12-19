@@ -1,6 +1,8 @@
 package com.bitaspire.pal.session;
 
 import com.bitaspire.pal.auth.AuthSource;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -8,29 +10,35 @@ import java.net.InetAddress;
 import java.time.Instant;
 import java.util.UUID;
 
-public interface AuthSession {
+@Getter
+@AllArgsConstructor
+public final class AuthSession {
 
     @NotNull
-    UUID getUniqueId();
+    private final UUID uniqueId;
 
     @NotNull
-    String getName();
+    private final String name;
 
     @NotNull
-    String getSessionId();
+    private final String sessionId;
 
     @NotNull
-    AuthSource getSource();
+    private final AuthSource source;
 
     @Nullable
-    InetAddress getAddress();
+    private final InetAddress address;
 
     @Nullable
-    String getAddressHash();
+    private final String addressHash;
 
     @NotNull
-    Instant getAuthenticatedAt();
+    private final Instant authenticatedAt;
 
     @Nullable
-    Instant getExpiresAt();
+    private final Instant expiresAt;
+
+    public boolean isExpired(long nowMillis) {
+        return expiresAt != null && expiresAt.toEpochMilli() <= nowMillis;
+    }
 }

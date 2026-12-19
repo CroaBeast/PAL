@@ -38,7 +38,7 @@ public final class AuthOptions {
     @NotNull
     private final Set<String> commonPasswords;
 
-    boolean isCommon(@NotNull String password) {
+    public boolean isCommon(@NotNull String password) {
         return commonPasswords.contains(password.toLowerCase());
     }
 
