@@ -1,6 +1,7 @@
 package com.bitaspire.pal.sponge.mixin;
 
 import com.bitaspire.pal.mod.login.PremiumLogin;
+import com.bitaspire.pal.sponge.compat.VanillaPackets;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
@@ -33,12 +34,10 @@ public abstract class PremiumGateMixin {
     )
     private boolean pal$requireEncryptionForPremium(MinecraftServer server, ServerboundHelloPacket packet) {
         // With online-mode=true the server already authenticates everyone; nothing to decide.
+        if (server.usesAuthentication()) return true;
+
         // The packet became a record in 1.19; before that the name travels in a GameProfile.
-        //? if >=1.19 {
-        /*return server.usesAuthentication() || PremiumLogin.requiresEncryption(packet.name());
-        *///?} else {
-        return server.usesAuthentication()
-                || PremiumLogin.requiresEncryption(packet.getGameProfile().getName());
-        //?}
+        String name = VanillaPackets.loginName(packet);
+        return name != null && PremiumLogin.requiresEncryption(name);
     }
 }

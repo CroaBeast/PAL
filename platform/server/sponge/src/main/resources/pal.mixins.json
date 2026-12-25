@@ -2,12 +2,13 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.bitaspire.pal.sponge.mixin",
-  "compatibilityLevel": "${mixin_compat}",
+  "compatibilityLevel": "JAVA_8",
   "injectors": {
     "defaultRequire": 1
   },
   "server": [
     "PremiumGateMixin",
+    "LegacyForgePremiumGateMixin",
     "ForwardingHandshakeMixin",
     "ForwardingLoginMixin"
   ]

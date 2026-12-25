@@ -1,6 +1,7 @@
 package com.bitaspire.pal.sponge.net;
 
 import com.bitaspire.pal.mod.net.MessageTransport;
+import com.bitaspire.pal.sponge.compat.SpongeApi;
 import com.bitaspire.pal.wire.HelloMessage;
 import com.bitaspire.pal.wire.RealmMessage;
 import com.bitaspire.pal.wire.StateMessage;
@@ -8,12 +9,6 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
-//? if >=1.21 {
-import org.spongepowered.api.network.EngineConnectionState;
-//?} else {
-/*import org.spongepowered.api.network.EngineConnection;
-import org.spongepowered.api.network.ServerSideConnection;
-*///?}
 import org.spongepowered.api.network.channel.raw.RawDataChannel;
 import org.spongepowered.api.network.channel.raw.play.RawPlayDataHandler;
 
@@ -24,8 +19,13 @@ import java.util.UUID;
  * Sponge's half of {@link MessageTransport}.
  *
  * <p>The only loader whose API offers a raw channel outright, so there is no framing to
- * work around and no version split: {@code RawDataChannel} has looked like this since
- * API 8.
+ * work around: {@code RawDataChannel} has looked like this since API 8.
+ *
+ * <p>Its handler is the exception. API 11 changed the type parameter from
+ * {@code EngineConnection} to {@code EngineConnectionState}, which changes the erased
+ * descriptor of {@code handlePayload}, so a handler compiled against either one does not
+ * implement the other. {@link SpongeApi#rawPlayHandler} builds it from the interface the
+ * server actually loaded instead.
  */
 public final class SpongeTransport implements MessageTransport {
 
@@ -33,13 +33,8 @@ public final class SpongeTransport implements MessageTransport {
     private static final ResourceKey REALM = key(RealmMessage.CHANNEL);
     private static final ResourceKey STATE = key(StateMessage.CHANNEL);
 
-    // API 12 hands the handler a connection state, which for a joined player is the
-    // ServerPlayer itself. API 8 hands it the connection, and the player comes off that.
-    //? if >=1.21 {
-    private RawPlayDataHandler<EngineConnectionState> handler;
-    //?} else {
-    /*private RawPlayDataHandler<EngineConnection> handler;
-    *///?}
+    @SuppressWarnings("rawtypes")
+    private RawPlayDataHandler handler;
 
     @NotNull
     private static ResourceKey key(@NotNull String channel) {
@@ -53,22 +48,11 @@ public final class SpongeTransport implements MessageTransport {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void register(@NotNull Sink sink) {
-        //? if >=1.21 {
-        handler = (buf, state) -> {
-            if (!(state instanceof ServerPlayer)) return;
+        handler = SpongeApi.rawPlayHandler((buf, playerId) ->
+                sink.accept(playerId, RealmMessage.CHANNEL, buf.readBytes(buf.available())));
 
-            byte[] data = buf.readBytes(buf.available());
-            sink.accept(((ServerPlayer) state).uniqueId(), RealmMessage.CHANNEL, data);
-        };
-        //?} else {
-        /*handler = (buf, connection) -> {
-            if (!(connection instanceof ServerSideConnection)) return;
-
-            byte[] data = buf.readBytes(buf.available());
-            sink.accept(((ServerSideConnection) connection).profile().uniqueId(), RealmMessage.CHANNEL, data);
-        };
-        *///?}
         channel(REALM).play().addHandler(handler);
     }
 

@@ -7,14 +7,19 @@ import com.bitaspire.pal.mod.forwarding.ForwardingMode;
 import com.bitaspire.pal.mod.forwarding.ForwardingOptions;
 import com.bitaspire.pal.mod.forwarding.ForwardingRegistry;
 import com.bitaspire.pal.sponge.command.PALCommands;
+import com.bitaspire.pal.sponge.compat.SpongeApi;
 import com.bitaspire.pal.sponge.net.SpongeTransport;
 import com.google.inject.Inject;
 import lombok.Getter;
+import org.apache.logging.log4j.Logger;
 import org.bstats.sponge.Metrics;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.config.ConfigDir;
+import org.spongepowered.api.event.Event;
+import org.spongepowered.api.event.EventListenerRegistration;
 import org.spongepowered.api.event.Listener;
+import org.spongepowered.api.event.Order;
 import org.spongepowered.api.event.lifecycle.StartedEngineEvent;
 import org.spongepowered.api.event.lifecycle.StoppingEngineEvent;
 import org.spongepowered.api.command.Command;
@@ -26,7 +31,7 @@ import org.spongepowered.plugin.builtin.jvm.Plugin;
 
 import java.io.File;
 import java.nio.file.Path;
-import java.util.logging.Logger;
+import java.util.UUID;
 
 /**
  * PAL on Sponge.
@@ -39,11 +44,12 @@ import java.util.logging.Logger;
 @Plugin("pal")
 public final class PALSpongePlugin {
 
-    private static final Logger LOGGER = Logger.getLogger("PAL");
-
     private final PluginContainer container;
     private final Path configDir;
     private final Metrics.Factory metricsFactory;
+    // Sponge routes its own logging through log4j and does not pick up java.util.logging,
+    // so PAL's startup lines only reach the console through the container's logger.
+    private final Logger logger;
 
     @Getter
     @Nullable
@@ -58,6 +64,7 @@ public final class PALSpongePlugin {
             Metrics.Factory metricsFactory
     ) {
         this.container = container;
+        this.logger = container.logger();
         this.configDir = configDir;
         this.metricsFactory = metricsFactory;
     }
@@ -69,7 +76,7 @@ public final class PALSpongePlugin {
         host = new PALModHost(dataFolder, Platform.SPONGE);
         host.setModVersion(container.metadata().version().toString());
         if (!host.start()) {
-            LOGGER.severe("PAL could not start. Players will fall back to plain offline login.");
+            logger.error("PAL could not start. Players will fall back to plain offline login.");
             host = null;
             return;
         }
@@ -79,16 +86,22 @@ public final class PALSpongePlugin {
 
         preAuthListener = new PreAuthListener(this::guard);
         Sponge.eventManager().registerListeners(container, preAuthListener);
+        Sponge.eventManager().registerListener(EventListenerRegistration
+                .builder(SpongeApi.getQuitEvent())
+                .plugin(container)
+                .order(Order.DEFAULT)
+                .listener(this::onQuit)
+                .build());
 
         ForwardingOptions forwarding = host.loadForwardingOptions();
         ForwardingRegistry.enableLegacy(forwarding.getMode() == ForwardingMode.LEGACY);
         if (forwarding.getMode() == ForwardingMode.LEGACY)
-            LOGGER.info("PAL is reading BungeeCord/Velocity-legacy forwarding from the handshake.");
+            logger.info("PAL is reading BungeeCord/Velocity-legacy forwarding from the handshake.");
         else if (forwarding.getMode() == ForwardingMode.VELOCITY_MODERN)
-            LOGGER.warning("forwarding.mode=VELOCITY_MODERN is not supported on Sponge yet; only LEGACY is. PAL will not answer Velocity's handshake.");
+            logger.warn("forwarding.mode=VELOCITY_MODERN is not supported on Sponge yet; only LEGACY is. PAL will not answer Velocity's handshake.");
 
         metricsFactory.make(33454);
-        LOGGER.info("PAL initialized on SPONGE.");
+        logger.info("PAL initialized on SPONGE.");
     }
 
     @Listener
@@ -121,24 +134,21 @@ public final class PALSpongePlugin {
         }
     }
 
-    // Leave replaced Disconnect in API 11; both carry the player the same way.
-    //? if >=1.21 {
-    @Listener
-    public void onLeave(ServerSideConnectionEvent.Leave event) {
+    /**
+     * Leave replaced Disconnect in API 11 and both carry the player the same way, but a
+     * {@code @Listener} cannot say that: Sponge scans every declared method of the class,
+     * so a parameter type the running API does not have fails the whole scan. Registering
+     * the one that exists by class keeps the other listeners out of it.
+     */
+    private void onQuit(Event event) {
         if (host == null) return;
 
-        host.getProxyMessages().forget(event.player().uniqueId());
-        host.getGuard().quit(event.player().uniqueId());
-    }
-    //?} else {
-    /*@Listener
-    public void onLeave(ServerSideConnectionEvent.Disconnect event) {
-        if (host == null) return;
+        UUID playerId = SpongeApi.quitPlayerId(event);
+        if (playerId == null) return;
 
-        host.getProxyMessages().forget(event.player().uniqueId());
-        host.getGuard().quit(event.player().uniqueId());
+        host.getProxyMessages().forget(playerId);
+        host.getGuard().quit(playerId);
     }
-    *///?}
 
     @Nullable
     private com.bitaspire.pal.mod.auth.PreAuthGuard guard() {

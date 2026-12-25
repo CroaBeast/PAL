@@ -2,6 +2,7 @@ package com.bitaspire.pal.sponge.mixin;
 
 import com.bitaspire.pal.mod.forwarding.ForwardedIdentity;
 import com.bitaspire.pal.mod.forwarding.ForwardingRegistry;
+import com.bitaspire.pal.sponge.compat.VanillaPackets;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
@@ -31,10 +32,7 @@ public abstract class ForwardingLoginMixin {
         Optional<ForwardedIdentity> identity = ForwardingRegistry.takeByConnection(connection);
         if (!identity.isPresent()) return;
 
-        //? if >=1.19 {
-        /*ForwardingRegistry.remember(packet.name(), identity.get());
-        *///?} else {
-        ForwardingRegistry.remember(packet.getGameProfile().getName(), identity.get());
-        //?}
+        String name = VanillaPackets.loginName(packet);
+        if (name != null) ForwardingRegistry.remember(name, identity.get());
     }
 }

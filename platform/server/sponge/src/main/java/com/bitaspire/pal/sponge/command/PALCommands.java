@@ -6,6 +6,7 @@ import com.bitaspire.pal.auth.AuthRequest;
 import com.bitaspire.pal.auth.AuthResult;
 import com.bitaspire.pal.mod.Messages;
 import com.bitaspire.pal.mod.ModReply;
+import com.bitaspire.pal.sponge.compat.SpongeApi;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -283,7 +284,7 @@ public final class PALCommands {
         InetAddress forwarded = host.getProxyMessages().addressOf(player.uniqueId());
         if (forwarded != null) return forwarded;
 
-        InetSocketAddress remote = player.connection().address();
+        InetSocketAddress remote = SpongeApi.addressOf(player);
         return remote == null ? null : remote.getAddress();
     }
 }

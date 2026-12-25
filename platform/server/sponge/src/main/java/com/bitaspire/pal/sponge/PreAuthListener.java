@@ -2,6 +2,7 @@ package com.bitaspire.pal.sponge;
 
 import com.bitaspire.pal.mod.auth.PreAuthGuard;
 import com.bitaspire.pal.mod.auth.Restriction;
+import com.bitaspire.pal.sponge.compat.SpongeApi;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
 import org.spongepowered.api.event.Cancellable;
@@ -50,21 +51,21 @@ public final class PreAuthListener {
         event.setCancelled(true);
     }
 
-    // API 11 split PlayerChatEvent into Decorate and Submit, and only Submit is the one
-    // worth refusing. Before that there was a single event, and the player comes off the
-    // cause rather than off the event.
-    //? if >=1.21 {
+    /**
+     * API 11 split PlayerChatEvent into Decorate and Submit and moved the player onto the
+     * event; before that there was a single cancellable event and the player only rode the
+     * cause. Listening on the parent covers both, because only one half of the split is
+     * Cancellable and it is the half worth refusing.
+     */
     @Listener(order = Order.FIRST)
-    public void onChat(PlayerChatEvent.Submit event) {
-        Optional<ServerPlayer> player = event.player();
-        if (player.isPresent() && blocks(player.get(), Restriction.CHAT)) event.setCancelled(true);
-    }
-    //?} else {
-    /*@Listener(order = Order.FIRST)
     public void onChat(PlayerChatEvent event) {
-        cancel(event, Restriction.CHAT);
+        if (!(event instanceof Cancellable)) return;
+
+        ServerPlayer player = event.cause().first(ServerPlayer.class)
+                .orElseGet(() -> SpongeApi.chatPlayer(event).orElse(null));
+
+        if (player != null && blocks(player, Restriction.CHAT)) ((Cancellable) event).setCancelled(true);
     }
-    *///?}
 
     @Listener(order = Order.FIRST)
     public void onCommand(ExecuteCommandEvent.Pre event) {

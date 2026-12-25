@@ -3,6 +3,7 @@ package com.bitaspire.pal.sponge;
 import com.bitaspire.pal.mod.auth.ModPlayers;
 import com.bitaspire.pal.mod.auth.RealmEffect;
 import com.bitaspire.pal.mod.auth.RealmSpawn;
+import com.bitaspire.pal.sponge.compat.SpongeApi;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.jetbrains.annotations.NotNull;
@@ -79,7 +80,7 @@ public final class SpongePlayers implements ModPlayers {
         Optional<ServerPlayer> player = player(playerId);
         if (!player.isPresent()) return null;
 
-        InetSocketAddress remote = player.get().connection().address();
+        InetSocketAddress remote = SpongeApi.addressOf(player.get());
         return remote == null ? null : remote.getAddress();
     }
 
