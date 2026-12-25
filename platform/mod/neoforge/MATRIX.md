@@ -9,7 +9,6 @@ neoforge/
     modern/                    noop container, ships nothing itself
         java_21/
         java_25/
-    reference/                 IDE only, ships nothing
 ```
 
 Each artifact owns only its `gradle.properties`. The central script reads those properties
@@ -47,17 +46,17 @@ without obfuscation from 26.1, so only `modern:java_25` sets
 `fabric.loom.disableObfuscation=true` and skips `loom.officialMojangMappings()`;
 `modern:java_21` needs official mappings.
 
-## reference
+## The shared tree in the IDE
 
-`src/main/java` is not a source root of `modern`: it compiles its own preprocessed copy
-under `build/generated`, so no module owned the shared tree and the IDE showed it as plain
-text with no resolution. `reference` is a range whose source set *is* that tree, pinned to
-1.21.1 - the version that fits most of its active branches - so the IDE resolves it against
-a matching Minecraft classpath.
+`src/main/java` is not a source root of either range: both compile their own preprocessed
+copy under `build/generated`, so the tree itself would belong to no module and the IDE would
+show it as plain text.
 
-It declares `pal.ide.only=true`, which disables `compileJava`, `processResources` and every
-jar task, so `gradlew build` does the same work it did before and produces no extra
-artifact. It only costs a Minecraft 1.21.1 setup on Gradle sync.
+`modern:java_21` declares `pal.ide.shared=true`, so its **main** source set points at the tree
+instead of at its own generated copy. The tree then belongs to that range's module and
+resolves against its Minecraft classpath. Only one range can claim it, because a
+directory belongs to a single IDE module.
 
-Two blocks still resolve against the wrong version: the two `>=1.20.5` arms in
-`PreAuthGateMixin` are commented out even though 1.21.1 selects them.
+`compileJava` is retargeted at `build/generated`, so the jar is what it always was. Only
+`delombok`, `javadoc` and `sourcesJar` read the tree directly, and none of them decides
+what ships.

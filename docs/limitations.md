@@ -130,13 +130,22 @@ version:
   server classpath.
 - Two-factor authentication has no command yet, and neither do the admin commands.
 - Sponge's premium gate is a mixin on vanilla's login handler, loaded through Sponge's
-  transformation service rather than SpongeAPI events.
-- No modded build has been tested with a client attached. Twelve of the fifteen modded
-  artifacts boot a real server and initialize PAL, which the boot harness records;
-  `PAL-Forge-Legacy-Java8`, `PAL-Forge-Legacy-Java16` and `PAL-Forge-Java25` build but
-  have not been booted yet. Mixins are only applied when their target class is first loaded,
-  and the login handler is not loaded until somebody connects, so the premium gate and the
-  pre-auth blocking are still unproven.
+  transformation service rather than SpongeAPI events. It applies on SpongeVanilla,
+  SpongeNeo and SpongeForge. On SpongeForge 1.16.5, where Forge still names Minecraft in
+  SRG, only the premium gate has an SRG twin: legacy proxy forwarding does not apply
+  there.
+- The Forge, NeoForge and Fabric builds have not been tested with a client attached.
+  Eleven of the fourteen modded artifacts boot a real server and initialize PAL, which the
+  boot harness records; `PAL-Forge-Legacy-Java8`, `PAL-Forge-Legacy-Java16` and
+  `PAL-Forge-Java25` build but have not been booted yet. A mixin only applies when its
+  target class is first loaded, and the login handler is not loaded until somebody
+  connects, so on those three loaders the premium gate and the pre-auth blocking are still
+  unproven.
+- `PAL-Sponge` is the exception: it has been tested with a real premium client on
+  twenty-one servers, and on every one of them the account was registered and logged in
+  from the first join with nothing typed. Sixteen SpongeVanilla builds, one per SpongeAPI
+  major from 8 (1.16.5) to 20 (26.2), plus SpongeForge on 1.16.5, 1.21.1 and 26.2 and
+  SpongeNeo on 1.21.11 and 26.2.
 
 ## Version Testing
 

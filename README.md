@@ -32,19 +32,19 @@ The free edition focuses on the core auth stack:
 
 ## Repository Layout
 
-| Module | What it holds |
-| --- | --- |
-| `api` | Accounts, passwords, sessions, storage, bridge and two-factor, plus the compile surface other plugins use. Platform free, and the only module published to Maven |
-| `protocol` | Login-phase handling, split into `mojang`, `bukkit` and `proxy` |
-| `platform:bukkit` | The Bukkit/Paper/Folia plugin |
-| `platform:mod` | Shared mod code, plus one subtree per loader: `fabric`, `forge`, `neoforge`, `sponge` |
-| `platform:proxy` | Shared proxy code, plus `velocity` and `bungee` |
-| `local-network` | The local staging network and the modded boot harness |
+| Module            | What it holds                                                                                                                                                    |
+|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `api`             | Accounts, passwords, sessions, storage, bridge and two-factor, plus the compile surface other plugins use. Platform free, and the only module published to Maven |
+| `protocol`        | Login-phase handling, split into `mojang`, `bukkit` and `proxy`                                                                                                  |
+| `platform:server` | Server platforms that run a plugin: `bukkit` and `sponge`                                                                                                        |
+| `platform:mod`    | Shared mod code, plus one subtree per loader: `fabric`, `forge`, `neoforge`                                                                                      |
+| `platform:proxy`  | Shared proxy code, plus `velocity` and `bungeecord`                                                                                                              |
 
 Each loader subtree is split into ranges instead of shipping one artifact, because the Java
 release a server can load a class file with tracks its Minecraft version. Every range owns
 its `gradle.properties` and compiles the shared source tree against its representative
-version; see `platform/mod/<loader>/MATRIX.md`.
+version; see `platform/mod/<loader>/MATRIX.md`, and `platform/server/sponge/MATRIX.md`
+for Sponge.
 
 ## Quick Start
 
@@ -94,7 +94,6 @@ PAL is currently suitable for closed beta and local staging. A public beta shoul
 - Configurable proxy behavior when authenticated players manually enter the auth server.
 - Configurable user-facing messages for auth and proxy guard flows.
 - Velocity and BungeeCord proxy addons, modern and legacy forwarding.
-- ViaVersion/ViaBackwards compatible local test network.
 - Forge, NeoForge, Fabric and Sponge builds with the same accounts, storage and bridge.
 - Fifteen modded artifacts covering the supported loader ranges, each compiled at the
   Java release its own range requires.
@@ -131,25 +130,33 @@ Proxy and Bukkit:
 
 Modded builds:
 
-`local-network/scripts/boot-test.ps1` provisions one server per artifact, at one end of the
-range that artifact claims, boots it with nothing but PAL installed, and waits for PAL's own
-startup line. Twelve of the fifteen modded artifacts have been through it, and every one of
-them loaded and initialized:
+The boot harness provisions one server per artifact, at one end of the range that artifact
+claims, boots it with nothing but PAL installed, and waits for PAL's own startup line.
+Eleven of the fourteen modded artifacts have been through it, and every one of them loaded
+and initialized:
 
-| Loader | Booted on | Artifact |
-| --- | --- | --- |
-| Fabric | 1.16.5 (Java 8) | `PAL-Fabric-Legacy` |
-| Fabric | 1.17.1 (Java 16) | `PAL-Fabric-Java16` |
-| Fabric | 1.20.4 (Java 17) | `PAL-Fabric-Java17` |
-| Fabric | 1.21.11 (Java 21) | `PAL-Fabric-Java21` |
-| Fabric | 26.2 (Java 25) | `PAL-Fabric-Java25` |
-| Forge | 1.18.2 (Java 17) | `PAL-Forge-Legacy` |
-| Forge | 1.20.4 (Java 17) | `PAL-Forge-Java17` |
-| Forge | 1.21.11 (Java 21) | `PAL-Forge-Java21` |
-| NeoForge | 1.21.11 (Java 21) | `PAL-NeoForge-Java21` |
-| NeoForge | 26.2 (Java 25) | `PAL-NeoForge-Java25` |
-| Sponge | 1.16.5 (Java 8) | `PAL-Sponge-Legacy` |
-| Sponge | 1.21.1 (Java 21) | `PAL-Sponge-Modern` |
+| Loader   | Booted on         | Artifact                  |
+|----------|-------------------|---------------------------|
+| Fabric   | 1.16.5 (Java 8)   | `PAL-Fabric-Legacy`       |
+| Fabric   | 1.17.1 (Java 16)  | `PAL-Fabric-Java16`       |
+| Fabric   | 1.20.4 (Java 17)  | `PAL-Fabric-Java17`       |
+| Fabric   | 1.21.11 (Java 21) | `PAL-Fabric-Java21`       |
+| Fabric   | 26.2 (Java 25)    | `PAL-Fabric-Java25`       |
+| Forge    | 1.18.2 (Java 17)  | `PAL-Forge-Legacy-Java17` |
+| Forge    | 1.20.4 (Java 17)  | `PAL-Forge-Java17`        |
+| Forge    | 1.21.11 (Java 21) | `PAL-Forge-Java21`        |
+| NeoForge | 1.21.11 (Java 21) | `PAL-NeoForge-Java21`     |
+| NeoForge | 26.2 (Java 25)    | `PAL-NeoForge-Java25`     |
+| Sponge   | 1.16.5 to 26.2    | `PAL-Sponge`              |
+| SpongeForge | 1.16.5, 1.21.1, 26.2 | `PAL-Sponge`           |
+| SpongeNeo   | 1.21.11, 26.2     | `PAL-Sponge`              |
+
+Sponge is the one entry that goes further than a boot. The same jar was booted on
+twenty-one servers, sixteen SpongeVanilla builds covering one per SpongeAPI major from 8
+(1.16.5, Java 8) to 20 (26.2, Java 25), plus SpongeForge and SpongeNeo, and then joined on
+every one of them with a real premium account: each registered and logged the account in on
+the first join with nothing typed, which is the mixin actually firing rather than merely
+loading. `local-network/sponge-matrix.json` is that set.
 
 That covers what compiling cannot: the mixin config is picked up, the nested libraries
 (`sqlite-jdbc`, `jbcrypt`, `bstats-base`) resolve, the loader metadata matches the loader
@@ -168,18 +175,18 @@ Modded:
 - Any modded server with a real client attached: premium gate, pre-auth blocking, realms,
   admin commands and two-factor.
 - `PAL-Forge-Legacy-Java8`, `PAL-Forge-Legacy-Java16` and `PAL-Forge-Java25` build, but
-  have no entries in `local-network/servers.json` and have never been booted.
+  have never been booted.
 - The floor of each declared range. Every artifact was booted at the version it was compiled
   against, or at the top of its range.
 - `pal:hello`, `pal:realm` and `pal:state` between a modded backend and a live proxy. The
   boot harness runs each server standalone.
-- The BungeeCord legacy-forwarding path end to end. The proxy and the `neoforge-26.2`
-  backend are configured for it, but no auth flow has been run across it.
+- The BungeeCord legacy-forwarding path end to end. Proxy and backend are configured for
+  it, but no auth flow has been run across it.
 
 Network and storage:
 
 - Redis bridge in a live multi-process setup, including Pub/Sub invalidation and reconnect behavior.
-- MariaDB/MySQL bridge in the local test network after migrating away from SQLite.
+- MariaDB/MySQL bridge after migrating away from SQLite.
 - PostgreSQL storage and bridge behavior.
 - BungeeCord proxy addon behavior with equivalent auth, redirect, failover and Bedrock flows.
 - BungeeCord backend spoofing protection with firewall and token/secret based guard.
@@ -223,7 +230,6 @@ Operations:
 - [Troubleshooting](docs/troubleshooting.md)
 - [Limitations](docs/limitations.md)
 - [Testing Matrix](docs/testing.md)
-- [Local Test Network](local-network/README.md)
 
 ## Premium Ownership Rule
 
@@ -243,13 +249,13 @@ with Mojang before the player is let in.
 PAL reports to bStats on every platform, under a service id per platform so the numbers stay
 separate:
 
-| Platform | Service id | Opt out in |
-| --- | --- | --- |
-| Bukkit | 33120 | `plugins/bStats/config.yml` |
-| Forge, NeoForge, Fabric | 33120 | `config/pal/bStats/config.txt` |
-| BungeeCord | 33453 | `plugins/bStats/config.yml` |
-| Sponge | 33454 | Sponge's own metrics config |
-| Velocity | 33455 | `plugins/bstats/config.toml` |
+| Platform                | Service id | Opt out in                     |
+|-------------------------|------------|--------------------------------|
+| Bukkit                  | 33120      | `plugins/bStats/config.yml`    |
+| Forge, NeoForge, Fabric | 33120      | `config/pal/bStats/config.txt` |
+| BungeeCord              | 33453      | `plugins/bStats/config.yml`    |
+| Sponge                  | 33454      | Sponge's own metrics config    |
+| Velocity                | 33455      | `plugins/bstats/config.toml`   |
 
 bStats ships no module for the mod loaders, only `bstats-base`, so PAL wires the platform
 itself and reports under `server-implementation`, which is what bStats uses for servers that
@@ -265,11 +271,11 @@ The full build compiles every modded range, which means Loom and VanillaGradle d
 and remapping several Minecraft versions. Build only what you need instead:
 
 ```bash
-./gradlew :platform:bukkit:shadowJar
+./gradlew :platform:server:bukkit:shadowJar
 ```
 
 ```bash
-./gradlew :platform:proxy:velocity:shadowJar :platform:proxy:bungee:shadowJar
+./gradlew :platform:proxy:velocity:shadowJar :platform:proxy:bungeecord:shadowJar
 ```
 
 ```bash
@@ -280,9 +286,10 @@ Shipped artifacts, each under its module's `build/libs/`:
 
 | Artifact                                | Module                                 |
 |-----------------------------------------|----------------------------------------|
-| `PAL-<version>.jar`                     | `platform/bukkit`                      |
+| `PAL-<version>.jar`                     | `platform/server/bukkit`               |
+| `PAL-Sponge-<version>.jar`              | `platform/server/sponge`               |
 | `PAL-Velocity-<version>.jar`            | `platform/proxy/velocity`              |
-| `PAL-Bungee-<version>.jar`              | `platform/proxy/bungee`                |
+| `PAL-Bungee-<version>.jar`              | `platform/proxy/bungeecord`            |
 | `PAL-Fabric-Legacy-<version>.jar`       | `platform/mod/fabric/legacy`           |
 | `PAL-Fabric-Java16-<version>.jar`       | `platform/mod/fabric/modern/java_16`   |
 | `PAL-Fabric-Java17-<version>.jar`       | `platform/mod/fabric/modern/java_17`   |
@@ -290,16 +297,14 @@ Shipped artifacts, each under its module's `build/libs/`:
 | `PAL-Fabric-Java25-<version>.jar`       | `platform/mod/fabric/modern/java_25`   |
 | `PAL-Forge-Legacy-Java8-<version>.jar`  | `platform/mod/forge/legacy/java_8`     |
 | `PAL-Forge-Legacy-Java16-<version>.jar` | `platform/mod/forge/legacy/java_16`    |
-| `PAL-Forge-Legacy-<version>.jar`        | `platform/mod/forge/legacy/java_17`    |
+| `PAL-Forge-Legacy-Java17-<version>.jar` | `platform/mod/forge/legacy/java_17`    |
 | `PAL-Forge-Java17-<version>.jar`        | `platform/mod/forge/modern/java_17`    |
 | `PAL-Forge-Java21-<version>.jar`        | `platform/mod/forge/modern/java_21`    |
 | `PAL-Forge-Java25-<version>.jar`        | `platform/mod/forge/modern/java_25`    |
 | `PAL-NeoForge-Java21-<version>.jar`     | `platform/mod/neoforge/modern/java_21` |
 | `PAL-NeoForge-Java25-<version>.jar`     | `platform/mod/neoforge/modern/java_25` |
-| `PAL-Sponge-Legacy-<version>.jar`       | `platform/mod/sponge/legacy`           |
-| `PAL-Sponge-Modern-<version>.jar`       | `platform/mod/sponge/modern`           |
 
-`gradle.properties` gives the daemon 6G. Configuring fifteen Loom and VanillaGradle ranges
+`gradle.properties` gives the daemon 6G. Configuring fourteen Loom and VanillaGradle ranges
 runs out of heap below that.
 
 Forge 1.18.1 and 1.20.2-1.20.3 are not covered by a shipped jar. They sit between the

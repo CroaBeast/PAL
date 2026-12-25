@@ -9,6 +9,17 @@ What changes is the platform layer. There is no Bukkit config library on a modde
 and no FastLogin, Floodgate, PlaceholderAPI or LuckPerms, so the config is plain properties
 and the integrations are absent.
 
+## Where the jar goes
+
+| Platform | Folder |
+| --- | --- |
+| Forge, NeoForge, Fabric | `mods/` |
+| Sponge, any implementation | `mods/plugins/` |
+
+Sponge finds plugins through `additional-plugins-directory` in
+`config/sponge/launch.properties`, which points at `mods/plugins`. A jar left in a root
+`plugins/` folder is never located, and the server starts with no PAL and no error about it.
+
 ## Files
 
 Written to `config/pal/` (Forge, NeoForge, Fabric) or the plugin's config directory
@@ -274,6 +285,8 @@ premium.protocol.enabled=true
 premium.protocol.mode=PAL_NATIVE
 premium.protocol.phase-required=true
 premium.protocol.timeout-ms=5000
+premium.detect.mode=LOOKUP
+premium.detect.lookup-wait-ms=2000
 premium.premium-accounts.auto-login=true
 premium.premium-accounts.upgrade-offline-on-verified-login=true
 premium.premium-accounts.protect-premium-name-from-offline=true
@@ -329,14 +342,14 @@ applies without regenerating the file.
 | Forge | Legacy: 1.8.9-1.16.5 (Java 8), 1.17.1 (Java 16), 1.18.2-1.20.1 (Java 17); Modern: 1.20.4 (Java 17), 1.20.5-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
 | NeoForge | 1.21-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
 | Fabric | Legacy: 1.14.4-1.16.5 (Java 8); Modern: 1.17-1.17.1 (Java 16), 1.18-1.20.4 (Java 17), 1.20.5-1.21.11 (Java 21), 26.1-26.2 (Java 25) |
-| Sponge | Legacy: 1.8-1.20.6 (Java 8, SpongeAPI 8.x metadata range); Modern: 1.21-26.2 (Java 21, SpongeAPI 12-20 metadata range) |
+| Sponge | 1.16.5-26.2 (Java 8, SpongeAPI 8-20 metadata range), on SpongeVanilla, SpongeForge and SpongeNeo |
 
 Every entry in that table is one artifact, compiled against the representative version
 listed in the loader matrix, at the Java release that version actually requires. Forge,
 NeoForge and Fabric each used to ship "Modern" as a single artifact compiled only against
 the newest version in the range, which meant a server on an older Minecraft version in
 that range had no JVM able to load the jar at all; see each loader's `MATRIX.md` under
-`platform/mod/<loader>/`.
+`platform/mod/<loader>/`, and Sponge's under `platform/server/sponge/`.
 
 Forge 1.18.1 and Forge 1.20.2-1.20.3 are the known uncovered gaps. They sit between the
 Java 17 ranges, but each needs a different Forge major from the neighboring artifact:
@@ -344,10 +357,14 @@ Java 17 ranges, but each needs a different Forge major from the neighboring arti
 Java 17 artifacts compile against Forge 40.x for 1.18.2-1.20.1 and Forge 49.x for
 1.20.4, so PAL does not claim those gaps.
 
-Twelve modded artifacts boot a real server and initialize PAL. The two newly added Forge
+Eleven modded artifacts boot a real server and initialize PAL. The two newly added Forge
 legacy artifacts, `PAL-Forge-Legacy-Java8` and `PAL-Forge-Legacy-Java16`, plus
-`PAL-Forge-Java25`, build cleanly but have not been boot-tested yet. None has been tested
-with a client attached: see [Limitations](limitations.md).
+`PAL-Forge-Java25`, build cleanly but have not been boot-tested yet.
+
+`PAL-Sponge` is the only one tested with a client attached: twenty-one servers, sixteen
+SpongeVanilla plus SpongeForge and SpongeNeo, each one joined with a real premium account
+and each one registering and logging it in on the first join. Forge, NeoForge and Fabric
+have not had that test: see [Limitations](limitations.md).
 
 ## What is not there yet
 

@@ -14,7 +14,6 @@ forge/
         java_17/
         java_21/
         java_25/
-    reference/                 IDE only, ships nothing
 ```
 
 Each artifact owns only its `gradle.properties`. The central script reads those
@@ -47,7 +46,7 @@ gradlew build
 | --- | --- | --- | --- | --- | --- |
 | `legacy:java_8` | `PAL-Forge-Legacy-Java8` | 1.16.5 | 1.8.9-1.16.5 | 36.2.42 | 8 |
 | `legacy:java_16` | `PAL-Forge-Legacy-Java16` | 1.17.1 | 1.17.1 | 37.1.1 | 16 |
-| `legacy:java_17` | `PAL-Forge-Legacy` | 1.18.2 | 1.18.2-1.20.1 | 40.3.11 | 17 |
+| `legacy:java_17` | `PAL-Forge-Legacy-Java17` | 1.18.2 | 1.18.2-1.20.1 | 40.3.11 | 17 |
 | `modern:java_17` | `PAL-Forge-Java17` | 1.20.4 | 1.20.4 | 49.2.0 | 17 |
 | `modern:java_21` | `PAL-Forge-Java21` | 1.21.11 | 1.20.5-1.21.11 | 61.2.0 | 21 |
 | `modern:java_25` | `PAL-Forge-Java25` | 26.2 | 26.1-26.2 | 65.1.1 | 25 |
@@ -65,16 +64,19 @@ Minecraft ships without obfuscation from 26.1, so only `modern:java_25` sets
 `fabric.loom.disableObfuscation=true` and skips `loom.officialMojangMappings()`; the other
 two `modern` ranges need official mappings the same way `legacy` does.
 
-## reference
+## The shared tree in the IDE
 
-`src/main/java` is not a source root of `legacy` or `modern`: both compile their own
-preprocessed copy under `build/generated`, so no module owned the shared tree and the IDE
-showed it as plain text with no resolution. `reference` is a range whose source set *is*
-that tree, pinned to 1.20.1 - the version the active branches are written against - so the
-IDE resolves it against a matching Minecraft classpath.
+`src/main/java` is not a source root of `legacy` or `modern`: every range compiles its own
+preprocessed copy under `build/generated`, so the tree itself would belong to no module and
+the IDE would show it as plain text.
 
-It declares `pal.ide.only=true`, which disables `compileJava`, `processResources` and every
-jar task, so `gradlew build` does the same work it did before and produces no extra
-artifact. It only costs a Minecraft 1.20.1 setup on Gradle sync.
+`modern:java_17` declares `pal.ide.shared=true`, so its **main** source set points at the tree
+instead of at its own generated copy. The tree then belongs to that range's module and
+resolves against its Minecraft classpath. Only one range can claim it, because a
+directory belongs to a single IDE module.
+
+`compileJava` is retargeted at `build/generated`, so the jar is what it always was. Only
+`delombok`, `javadoc` and `sourcesJar` read the tree directly, and none of them decides
+what ships.
 
 No unresolved source-version branches are known in the Forge tree.

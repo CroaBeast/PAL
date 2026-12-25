@@ -12,7 +12,6 @@ fabric/
         java_17/
         java_21/
         java_25/
-    reference/                 IDE only, ships nothing
 ```
 
 Each artifact owns only its `gradle.properties`. The central script reads those
@@ -51,17 +50,20 @@ mappings. Minecraft ships without obfuscation from 26.1, so only `modern:java_25
 `fabric.loom.disableObfuscation=true` and skips `loom.officialMojangMappings()`; the other
 three ranges need official mappings the same way `legacy` does.
 
-## reference
+## The shared tree in the IDE
 
-`src/main/java` is not a source root of `legacy` or `modern`: both compile their own
-preprocessed copy under `build/generated`, so no module owned the shared tree and the IDE
-showed it as plain text with no resolution. `reference` is a range whose source set *is*
-that tree, pinned to 1.20.1 - the version the active branches are written against - so the
-IDE resolves it against a matching Minecraft classpath.
+`src/main/java` is not a source root of `legacy` or `modern`: every range compiles its own
+preprocessed copy under `build/generated`, so the tree itself would belong to no module and
+the IDE would show it as plain text.
 
-It declares `pal.ide.only=true`, which disables `compileJava`, `processResources` and every
-jar task, so `gradlew build` does the same work it did before and produces no extra
-artifact. It only costs a Minecraft 1.20.1 setup on Gradle sync.
+`modern:java_17` declares `pal.ide.shared=true`, so its **main** source set points at the tree
+instead of at its own generated copy. The tree then belongs to that range's module and
+resolves against its Minecraft classpath. Only one range can claim it, because a
+directory belongs to a single IDE module.
+
+`compileJava` is retargeted at `build/generated`, so the jar is what it always was. Only
+`delombok`, `javadoc` and `sourcesJar` read the tree directly, and none of them decides
+what ships.
 
 Two blocks still resolve against the wrong version, because their active branch was left on
 a newer arm: `PALCommands.source` (the `sendSuccess` supplier overload) and the `>=26.1`

@@ -172,6 +172,8 @@ Premium/password/Bedrock identity behavior.
 | `premium.pal-resolver.trust-name-lookup` | `false` | Must stay false for secure ownership handling. |
 | `premium.pal-resolver.bukkit-online-mode-proof` | `true` | Treats Bukkit online-mode as verified Mojang proof. |
 | `premium.protocol.enabled` | `true` | Enables protocol/login-phase integration when available. |
+| `premium.detect.mode` | `LOOKUP` | Who the mod/Sponge login gate asks for encryption: `LOOKUP`, `KNOWN_NAMES` or `ALL`. |
+| `premium.detect.lookup-wait-ms` | `2000` | How long `LOOKUP` waits on the login thread for a name it has never seen. 0 never waits. |
 | `premium.premium-accounts.auto-login` | `true` | Auto-login verified premium users. |
 | `premium.premium-accounts.upgrade-offline-on-verified-login` | `true` | Converts password accounts to premium after verified login. |
 | `premium.premium-accounts.use-premium-uuid` | `true` | With PAL Native login, players verified by Mojang join with their Mojang UUID and skin instead of the offline UUID. Needs Paper or Folia; Spigot keeps the offline UUID. Has no effect in online-mode, behind a proxy or with FastLogin. |

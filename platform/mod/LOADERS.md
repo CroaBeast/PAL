@@ -90,8 +90,10 @@ implementation inside the transport, not another directive. The 26.x releases ne
 transport change at all: `RegisterPayloadHandlersEvent`, `PayloadRegistrar` and
 `PacketDistributor.sendToPlayer` are the same as on 1.21.11.
 
-**Sponge** is the only loader whose API offers a raw channel outright, with no framing to
-work around. It used to be a single artifact, on the theory that the pieces PAL needs had
+**Sponge** is a plugin platform rather than a mod loader, so it lives under
+`platform/server/sponge` and not in this subtree. It still builds on `:platform:mod`,
+because its premium gate is the same vanilla login mixin. It is the only one whose API
+offers a raw channel outright, with no framing to work around. It used to be a single artifact, on the theory that the pieces PAL needs had
 not moved since API 8. Compiling against API 8 disproved that: the raw play handler takes
 a connection there and a connection *state* from API 11, `Leave` used to be `Disconnect`,
 and `PlayerChatEvent` was split into `Decorate` and `Submit`. It now has **legacy and
@@ -99,7 +101,7 @@ modern** ranges like Fabric and Forge, pinned to SpongeAPI 8.2.0 and 12.0.0, bec
 API line tracks Minecraft one to one.
 
 Its Minecraft comes from VanillaGradle rather than Loom, which is what lets it carry the
-premium gate. See `sponge/MATRIX.md`.
+premium gate. See `../server/sponge/MATRIX.md`.
 
 ## Refusing an action
 
