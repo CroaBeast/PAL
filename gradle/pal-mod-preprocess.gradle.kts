@@ -8,7 +8,7 @@ val palMinecraftVersion = findProperty("minecraft.version") as String?
 
 if (palMinecraftVersion != null) {
     // Walks up from the range's own directory to find the loader root that owns
-    // src/main/java. legacy/modern/reference are one level down (parentFile); a range
+    // src/main/java. legacy/modern are one level down (parentFile); a range
     // nested inside modern (e.g. modern/java_16) is two levels down, so this can't stop
     // at a single parentFile check.
     val loaderRoot = generateSequence(projectDir) { it.parentFile }
@@ -148,20 +148,30 @@ if (palMinecraftVersion != null) {
         }
     }
 
-    // A range that declares pal.ide.only produces nothing. It exists because the loader's
-    // shared src/main/java is not a source root of any artifact range: each of those
-    // compiles its own preprocessed copy, so the IDE has no module to hang the shared tree
-    // on and shows it as plain text. This range takes that tree as its own source set,
-    // pinned to the Minecraft version the tree's active branches are written against, and
-    // disables every output task so a build does exactly the work it did before.
-    val ideOnly = (findProperty("pal.ide.only") as String?).toBoolean()
+    // Every range preprocesses the loader's shared src/main/java into build/generated and
+    // compiles that copy, so by default no range owns the tree itself and the IDE shows it
+    // as plain text. The range that declares pal.ide.shared points its main source set at
+    // the tree instead of at the generated copy, which is what gives the tree a module with
+    // a Minecraft classpath. Exactly one range per loader may claim it: a directory belongs
+    // to a single IDE module.
+    //
+    // compileJava is retargeted at the generated copy, so the jar is byte for byte what it
+    // was. Only delombok, javadoc and sourcesJar read the tree directly, and none of them
+    // decides what ships.
+    val ideShared = (findProperty("pal.ide.shared") as String?).toBoolean() && loaderRoot != projectDir
 
     extensions.configure<SourceSetContainer>("sourceSets") {
         named("main") {
-            if (ideOnly)
+            if (ideShared)
                 java.setSrcDirs(listOf(loaderRoot.resolve("src/main/java")))
             else
                 java.srcDir(generatedJava.map(Directory::getAsFile))
+        }
+    }
+
+    if (ideShared) {
+        tasks.named<JavaCompile>("compileJava") {
+            setSource(generatedJava)
         }
     }
 
@@ -176,22 +186,11 @@ if (palMinecraftVersion != null) {
         }
     }
 
-    if (ideOnly) {
-        tasks.matching {
-            it.name in setOf(
-                "compileJava", "processResources", "classes", "delombok", "javadoc",
-                "jar", "sourcesJar", "javadocJar", "shadowJar", "remapJar", "remapSourcesJar"
-            )
-        }.configureEach {
-            enabled = false
-        }
-    } else {
-        tasks.named("compileJava") {
-            dependsOn(preprocessPalSources)
-        }
+    tasks.named("compileJava") {
+        dependsOn(preprocessPalSources)
+    }
 
-        tasks.matching { it.name in setOf("sourcesJar", "javadoc", "delombok") }.configureEach {
-            dependsOn(preprocessPalSources)
-        }
+    tasks.matching { it.name in setOf("sourcesJar", "javadoc", "delombok") }.configureEach {
+        dependsOn(preprocessPalSources)
     }
 }

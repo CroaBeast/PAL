@@ -1,8 +1,10 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
-// Shared layer for modloaders (Forge, Fabric, Sponge...): service wiring, config and premium cache.
-// It does not depend on Minecraft, so it needs no Loom and survives version changes.
-// Each loader lives in its own subproject: forge, fabric, sponge...
+// Shared layer for every platform that runs on a vanilla server: service wiring, config
+// and premium cache. It does not depend on Minecraft, so it needs no Loom and survives
+// version changes. The loaders live in their own subprojects here: forge, fabric,
+// neoforge. Sponge is a plugin platform, so it sits in platform/server/sponge and
+// depends on this module from there.
 
 dependencies {
     api(project(":api"))
