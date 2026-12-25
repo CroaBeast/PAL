@@ -73,6 +73,7 @@ public final class PALBungeePlugin extends Plugin implements Listener, PALAddon 
         new Metrics(this, 33453);
         getLogger().info("PAL Proxy initialized on BungeeCord.");
         if (bridgeConfig != null) StartupLog.summary(bridgeConfig).forEach(getLogger()::info);
+        getLogger().info(StartupLog.DISCORD);
     }
 
     @Override

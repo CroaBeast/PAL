@@ -12,6 +12,13 @@ import org.jetbrains.annotations.NotNull;
 @UtilityClass
 public class StartupLog {
 
+    /**
+     * Where an operator goes when PAL does not behave: the same invite is printed by every
+     * platform, backend and proxy alike.
+     */
+    public final String DISCORD =
+            "PAL support: join our Discord for help and updates - https://discord.gg/DC4Gqj3y5V";
+
     public void summary(@NotNull PALHost host, @NotNull PALApi api) {
         BridgeOptions bridge = host.loadBridgeOptions();
         SessionOptions sessions = host.loadSessionOptions();
@@ -29,5 +36,6 @@ public class StartupLog {
                 + ", bedrock=" + premium.isBedrockAutoLogin()
                 + ", offline accounts=" + premium.isOfflineAccountsEnabled()
                 + ", registration=" + auth.isRegistration());
+        host.getLogger().info(DISCORD);
     }
 }

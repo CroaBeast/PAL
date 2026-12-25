@@ -113,6 +113,7 @@ public final class PALVelocityPlugin implements PALAddon {
         metricsFactory.make(this, 33455);
         logger.info("PAL Proxy initialized on Velocity with {} registered servers.", server.getAllServers().size());
         if (bridgeConfig != null) StartupLog.summary(bridgeConfig).forEach(logger::info);
+        logger.info(StartupLog.DISCORD);
     }
 
     @Subscribe

@@ -16,6 +16,12 @@ import java.util.List;
 @UtilityClass
 public class StartupLog {
 
+    /**
+     * Where an operator goes when PAL does not behave: the same invite the backends print.
+     */
+    public final String DISCORD =
+            "PAL support: join our Discord for help and updates - https://discord.gg/DC4Gqj3y5V";
+
     @NotNull
     public List<String> summary(@NotNull ProxyBridgeConfig config) {
         List<String> lines = new ArrayList<>();
