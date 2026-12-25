@@ -30,14 +30,15 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      # platform:forge is left out on purpose: architectury loom downloads and remaps Minecraft,
-      # which costs minutes and fails for reasons unrelated to the plugin jars published here.
+      # The modded ranges are left out on purpose: architectury loom downloads and remaps
+      # Minecraft, which costs minutes and fails for reasons unrelated to the jars published here.
       - name: Build with Gradle
         run: |
           ./gradlew --no-daemon clean \
             :api:jar :api:sourcesJar :api:javadocJar \
-            :plugin:shadowJar :proxy:velocity:shadowJar :proxy:bungee:shadowJar \
-            :proxy:test
+            :platform:server:bukkit:shadowJar \
+            :platform:proxy:velocity:shadowJar :platform:proxy:bungeecord:shadowJar \
+            :platform:proxy:test
 
       - name: Get version from Gradle
         id: version

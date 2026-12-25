@@ -47,14 +47,15 @@ jobs:
           set -euo pipefail
           chmod +x ./gradlew
           ./gradlew --no-daemon clean \
-            :plugin:shadowJar :proxy:velocity:shadowJar :proxy:bungee:shadowJar
+            :platform:server:bukkit:shadowJar \
+            :platform:proxy:velocity:shadowJar :platform:proxy:bungeecord:shadowJar
 
           VERSION=$(./gradlew --no-daemon -q properties --property version | awk -F': ' '$1 == "version" { print $2; exit }')
 
           mkdir -p release-assets
-          for JAR in "plugin/build/libs/PAL-${VERSION}.jar" \
-                     "proxy/velocity/build/libs/PAL-Velocity-${VERSION}.jar" \
-                     "proxy/bungee/build/libs/PAL-Bungee-${VERSION}.jar"; do
+          for JAR in "platform/server/bukkit/build/libs/PAL-${VERSION}.jar" \
+                     "platform/proxy/velocity/build/libs/PAL-Velocity-${VERSION}.jar" \
+                     "platform/proxy/bungeecord/build/libs/PAL-Bungee-${VERSION}.jar"; do
             if [ ! -f "$JAR" ]; then
               echo "Could not find expected release artifact: $JAR"
               find . -path "*/build/libs/*.jar" -type f -print
