@@ -38,10 +38,11 @@ allprojects {
 }
 
 subprojects {
-    // Loader branch roots are controllers, not modules: their src/ trees are copied
-    // through the local preprocessor for each range project, and nothing is compiled
-    // directly from the controller project.
-    if (path in setOf(":platform:mod:forge", ":platform:mod:fabric", ":platform:mod:neoforge", ":platform:mod:sponge")) return@subprojects
+    // Branch roots are controllers, not modules: their src/ trees are copied through the
+    // local preprocessor for each range project, and nothing is compiled directly from the
+    // controller project. Sponge is not one of them any more: it ships a single artifact
+    // built from its own tree.
+    if (path in setOf(":platform:mod:forge", ":platform:mod:fabric", ":platform:mod:neoforge")) return@subprojects
 
     apply(plugin = "java-library")
     apply(plugin = "io.freefair.lombok")

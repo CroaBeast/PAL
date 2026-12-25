@@ -18,18 +18,18 @@ include(
     "protocol:mojang",
     "protocol:bukkit",
     "protocol:proxy",
-    "platform:bukkit",
+    "platform:server:bukkit",
+    "platform:server:sponge",
     "platform:mod",
     "platform:mod:fabric",
     "platform:mod:forge",
     "platform:mod:neoforge",
-    "platform:mod:sponge",
     "platform:proxy",
     "platform:proxy:velocity",
-    "platform:proxy:bungee"
+    "platform:proxy:bungeecord"
 )
 
-listOf("forge", "fabric", "neoforge", "sponge").forEach { loader ->
+listOf("forge", "fabric", "neoforge").forEach { loader ->
     project(":platform:mod:$loader").buildFileName = "noop.gradle.kts"
 }
 
@@ -52,13 +52,9 @@ fun includeSplitContainer(containerPath: String, javaRanges: List<String>) {
     includeLoaderRanges(containerPath, javaRanges, "../../build.gradle.kts")
 }
 
-// "reference" is not an artifact: it is the range that owns the loader's shared source
-// tree in the IDE, pinned to the Minecraft version those sources are written against.
-// Every output task in it is disabled. See gradle/pal-mod-preprocess.gradle.kts.
-includeLoaderRanges("platform:mod:fabric", listOf("legacy", "reference"))
+includeLoaderRanges("platform:mod:fabric", listOf("legacy"))
 includeSplitContainer("platform:mod:fabric:modern", listOf("java_16", "java_17", "java_21", "java_25"))
 
-includeLoaderRanges("platform:mod:forge", listOf("reference"))
 includeSplitContainer("platform:mod:forge:legacy", listOf(
     "java_8",
     "java_16",
@@ -70,11 +66,4 @@ includeSplitContainer("platform:mod:forge:modern", listOf(
     "java_25"
 ))
 
-includeLoaderRanges("platform:mod:neoforge", listOf("reference"))
 includeSplitContainer("platform:mod:neoforge:modern", listOf("java_21", "java_25"))
-
-includeLoaderRanges("platform:mod:sponge", listOf(
-    "legacy",
-    "modern",
-    "reference"
-))
