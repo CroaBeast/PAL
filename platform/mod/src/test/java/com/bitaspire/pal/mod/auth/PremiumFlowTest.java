@@ -11,6 +11,7 @@ import com.bitaspire.pal.account.AccountResult;
 import com.bitaspire.pal.account.AccountService;
 import com.bitaspire.pal.account.PALAccount;
 import com.bitaspire.pal.auth.AuthService;
+import com.bitaspire.pal.auth.VerifiedRegistration;
 import com.bitaspire.pal.auth.AuthSource;
 import com.bitaspire.pal.bridge.BridgeService;
 import com.bitaspire.pal.identity.IdentityProvider;
@@ -446,7 +447,26 @@ class PremiumFlowTest {
         @NotNull @Override public Platform getPlatform() { return Platform.FABRIC; }
 
         @NotNull @Override public Configuration getConfiguration() { throw new UnsupportedOperationException(); }
-        @NotNull @Override public AuthService getAuthService() { throw new UnsupportedOperationException(); }
+
+        /**
+         * PremiumFlow registers through AuthService so a generated password behaves the
+         * same here as on Bukkit. Only the account part matters to these tests, so the
+         * double creates it and never generates anything.
+         */
+        @NotNull @Override
+        public AuthService getAuthService() {
+            return new AuthService(NO_API, null) {
+
+                @NotNull @Override
+                public CompletionStage<VerifiedRegistration> registerVerified(
+                        @NotNull AccountCreateRequest request, @NotNull PremiumOptions premium) {
+                    return accountService.create(request).thenApply(result -> result.getAccount() == null
+                            ? VerifiedRegistration.failed()
+                            : VerifiedRegistration.of(result.getAccount(), null));
+                }
+            };
+        }
+
         @NotNull @Override public StorageService getStorageService() { throw new UnsupportedOperationException(); }
         @NotNull @Override public BridgeService getBridgeService() { throw new UnsupportedOperationException(); }
         @NotNull @Override public IntegrationManager getIntegrationManager() { throw new UnsupportedOperationException(); }

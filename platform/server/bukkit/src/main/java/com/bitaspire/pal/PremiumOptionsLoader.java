@@ -32,6 +32,14 @@ class PremiumOptionsLoader {
                     ConfigValues.bool(file, "premium.premium-accounts.auto-login", true),
                     ConfigValues.bool(file, "premium.premium-accounts.upgrade-offline-on-verified-login", true),
                     ConfigValues.bool(file, "premium.premium-accounts.protect-premium-name-from-offline", true),
+                    // Read for consistency with the mod loaders. Bukkit has no login gate
+                    // to apply it to: its proof comes from online-mode, FastLogin or the proxy.
+                    PremiumOptions.DetectMode.from(ConfigValues.string(file, "premium.detect.mode", "LOOKUP")),
+                    ConfigValues.integer(file, "premium.detect.lookup-wait-ms", 2000),
+                    ConfigValues.bool(file, "premium.auto-register.enabled", true),
+                    ConfigValues.bool(file, "premium.auto-register.generate-password", true),
+                    ConfigValues.integer(file, "premium.auto-register.password-length", 16),
+                    ConfigValues.bool(file, "premium.auto-register.show-password", true),
                     ConfigValues.bool(file, "premium.offline-accounts.enabled", true),
                     ConfigValues.string(file, "premium.offline-accounts.block-if-premium-name-exists", "ASK"),
                     ConfigValues.bool(file, "premium.bedrock.floodgate.enabled", true),

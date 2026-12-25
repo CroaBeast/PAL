@@ -13,11 +13,22 @@ public final class TestOptions {
     }
 
     public static PremiumOptions premium(boolean enabled, boolean autoLogin, boolean upgradeOffline) {
+        return premium(enabled, autoLogin, upgradeOffline, false);
+    }
+
+    /**
+     * @param autoRegister off by default, because the tests that use this were written
+     *                     against the path that creates a premium account with no password
+     *                     at all, and that path is still the one they cover
+     */
+    public static PremiumOptions premium(
+            boolean enabled, boolean autoLogin, boolean upgradeOffline, boolean autoRegister) {
         return new PremiumOptions(
                 enabled, IdentityMode.HYBRID,
                 false, false, false,
                 true, 1440, 5000, false, true, "OFFLINE_LOGIN",
                 autoLogin, upgradeOffline, true,
+                PremiumOptions.DetectMode.KNOWN_NAMES, 0, autoRegister, true, 16, true,
                 true, "ASK",
                 false, true);
     }

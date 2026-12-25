@@ -2,9 +2,12 @@ package com.bitaspire.pal;
 
 import com.bitaspire.pal.bridge.BridgeService;
 import com.bitaspire.pal.identity.IdentityMode;
+import com.bitaspire.pal.mod.auth.PreAuthOptions;
+import com.bitaspire.pal.mod.auth.Restriction;
 import com.bitaspire.pal.mod.login.ModProtocolOptions;
 import com.bitaspire.pal.storage.StorageType;
 import com.bitaspire.pal.wire.HelloMessage;
+import com.bitaspire.pal.wire.Realm;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,6 +19,7 @@ import java.nio.file.Path;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModConfigTest {
@@ -203,6 +207,45 @@ class ModConfigTest {
         assertTrue(twoFactor.isEnabled());
         assertEquals(8, twoFactor.getDigits());
         assertEquals(12, twoFactor.getBackupCodeAmount());
+    }
+
+    @Test
+    void readsConfiguredPreAuthValues(@TempDir Path folder) throws IOException {
+        Files.write(folder.resolve("pre-auth.properties"), (
+                "pre-auth.timeout-seconds=45\n"
+                + "pre-auth.kick-on-timeout=false\n"
+                + "pre-auth.default-realm=LIMBO\n"
+                + "pre-auth.auth.restrict.movement=false\n"
+                + "pre-auth.auth.restrict.chat=true\n"
+                + "pre-auth.auth.allowed-commands=login, /minecraft:register secret, 2fa\n"
+                + "pre-auth.auth.spawn.enabled=true\n"
+                + "pre-auth.auth.spawn.world=minecraft:overworld\n"
+                + "pre-auth.auth.spawn.x=12.5\n"
+                + "pre-auth.auth.spawn.y=70\n"
+                + "pre-auth.auth.spawn.z=-4\n"
+                + "pre-auth.auth.spawn.yaw=90\n"
+                + "pre-auth.auth.spawn.pitch=15\n"
+                + "pre-auth.auth.effects=blindness;1,minecraft:slowness;3\n").getBytes(StandardCharsets.UTF_8));
+
+        PreAuthOptions preAuth = ModConfig.load(folder.toFile(), LOGGER).preAuth();
+
+        assertEquals(45, preAuth.getTimeoutSeconds());
+        assertFalse(preAuth.isKickOnTimeout());
+        assertEquals(Realm.LIMBO, preAuth.getDefaultRealm());
+        assertFalse(preAuth.realm(Realm.AUTH).restricts(Restriction.MOVEMENT));
+        assertTrue(preAuth.realm(Realm.AUTH).restricts(Restriction.CHAT));
+        assertTrue(preAuth.realm(Realm.AUTH).allows("/login password"));
+        assertTrue(preAuth.realm(Realm.AUTH).allows("/minecraft:register pass pass"));
+        assertTrue(preAuth.realm(Realm.AUTH).getSpawn().isEnabled());
+        assertEquals("minecraft:overworld", preAuth.realm(Realm.AUTH).getSpawn().getWorld());
+        assertEquals(12.5D, preAuth.realm(Realm.AUTH).getSpawn().getX());
+        assertEquals(70.0D, preAuth.realm(Realm.AUTH).getSpawn().getY());
+        assertEquals(-4.0D, preAuth.realm(Realm.AUTH).getSpawn().getZ());
+        assertEquals(90.0F, preAuth.realm(Realm.AUTH).getSpawn().getYaw());
+        assertEquals(15.0F, preAuth.realm(Realm.AUTH).getSpawn().getPitch());
+        assertEquals(2, preAuth.realm(Realm.AUTH).getEffects().size());
+        assertTrue(preAuth.getManagedEffects().contains("minecraft:blindness"));
+        assertTrue(preAuth.getManagedEffects().contains("minecraft:slowness"));
     }
 
     /** A broken regex must not take the server down with it. */

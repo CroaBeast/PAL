@@ -62,6 +62,12 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
     private final Map<UUID, GlobalTask> timeouts = new ConcurrentHashMap<>();
     private final Map<UUID, Realm> realmIntents = new ConcurrentHashMap<>();
     private final Map<UUID, InetAddress> proxyAddresses = new ConcurrentHashMap<>();
+
+    /**
+     * The password PAL generated while registering this player, waiting to be shown on the
+     * same join. Consumed on read: nothing stores it, so it is shown once or not at all.
+     */
+    private final Map<UUID, String> generatedPasswords = new ConcurrentHashMap<>();
     private final Set<UUID> realmTeleports = ConcurrentHashMap.newKeySet();
     private final Listener listener = new ListenerImpl();
 
@@ -339,6 +345,16 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
                     online.sendMessage(message("premium.auto-login", placeholders(
                             "type", account.getType().name().toLowerCase(Locale.ROOT)
                     )));
+
+                    // The one moment this can be shown. PAL registered the account for them
+                    // and nothing stores the password in the clear, so if they miss it here
+                    // it is gone and only an admin reset brings it back.
+                    String password = generatedPasswords.remove(online.getUniqueId());
+                    if (password != null) {
+                        online.sendMessage(message("premium.auto-registered", placeholders(
+                                "password", password
+                        )));
+                    }
                 }));
     }
 
@@ -379,12 +395,22 @@ final class PreAuthServiceImpl extends AbstractService implements PluginMessageL
                     ? AccountCreateRequest.bedrock(identity.getName(), identity.getUniqueId(), address(player))
                     : AccountCreateRequest.premium(identity.getName(), identity.getUniqueId(), address(player));
 
-            return api.getAccountService().create(create).thenCompose(result -> {
-                PALAccount account = account(result);
-                if (account == null || !matches(account, type, identity.getUniqueId())) return CompletableFuture.completedFuture(null);
+            // Same call the mod loaders make, which is what keeps a generated password and
+            // its one-time reveal identical on every platform that owns accounts.
+            return api.getAuthService()
+                    .registerVerified(create, api.getPremiumService().options())
+                    .thenCompose(registration -> {
+                        PALAccount account = registration.getAccount();
+                        if (account == null || !matches(account, type, identity.getUniqueId())) {
+                            return CompletableFuture.completedFuture(null);
+                        }
 
-                return createSession(player, account);
-            });
+                        if (registration.getPassword() != null) {
+                            generatedPasswords.put(player.getUniqueId(), registration.getPassword());
+                        }
+
+                        return createSession(player, account);
+                    });
         });
     }
 

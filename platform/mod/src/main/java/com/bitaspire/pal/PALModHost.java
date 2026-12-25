@@ -12,6 +12,7 @@ import com.bitaspire.pal.mod.auth.ModPlayers;
 import com.bitaspire.pal.mod.auth.PreAuthGuard;
 import com.bitaspire.pal.mod.auth.PremiumFlow;
 import com.bitaspire.pal.mod.login.PremiumLogin;
+import com.bitaspire.pal.mod.login.PremiumNameCache;
 import com.bitaspire.pal.mod.net.MessageTransport;
 import com.bitaspire.pal.mod.net.ProxyMessages;
 import com.bitaspire.pal.integration.Integration;
@@ -56,6 +57,9 @@ public final class PALModHost implements PALApi, PALHost {
     // name_key of premium accounts. The mixin reads this from the netty thread,
     // so it has to be an in-memory lookup.
     private final Set<String> premiumNames = ConcurrentHashMap.newKeySet();
+
+    /** Only built for {@code premium.detect.mode=LOOKUP}; null in every other mode. */
+    private volatile PremiumNameCache premiumNameCache;
 
     private StorageService storageService;
     private AccountService accountService;
@@ -274,9 +278,34 @@ public final class PALModHost implements PALApi, PALHost {
     private void configurePremiumLoginGate() {
         if (!loginGateEnabled()) {
             PremiumLogin.gate(name -> false);
+            premiumNameCache = null;
             return;
         }
 
+        PremiumOptions premium = config().premium();
+        PremiumOptions.DetectMode mode = premium.getDetectMode().resolve(premium.getMode());
+
+        if (mode == PremiumOptions.DetectMode.ALL) {
+            // Nothing to look up and nothing to remember: every connection is asked, and
+            // the ones that cannot answer were never going to be offline accounts here.
+            premiumNameCache = null;
+            PremiumLogin.gate(name -> true);
+            return;
+        }
+
+        if (mode == PremiumOptions.DetectMode.LOOKUP) {
+            PremiumNameCache cache = new PremiumNameCache(
+                    this, premium.getNativeCacheMinutes(), premium.getDetectLookupWaitMillis());
+            premiumNameCache = cache;
+
+            // Stored names first: that answer costs nothing and is already reason enough to
+            // challenge. The cache is only consulted for names PAL has never marked.
+            PremiumLogin.gate(name -> premiumNames.contains(name.toLowerCase(Locale.ROOT))
+                    || cache.isPremium(name));
+            return;
+        }
+
+        premiumNameCache = null;
         PremiumLogin.gate(name -> premiumNames.contains(name.toLowerCase(Locale.ROOT)));
     }
 

@@ -337,6 +337,50 @@ public class AuthService extends AbstractService {
         return hasher.hash(password.toCharArray());
     }
 
+    /**
+     * Registers the account for a connection that was already proved: the vanilla
+     * encryption handshake on a modded server, online-mode or FastLogin on Bukkit, or a
+     * verified session the proxy published. Nobody typed a password, so PAL writes one.
+     *
+     * <p>Every platform that owns accounts goes through here, which is what keeps the
+     * behaviour identical between Bukkit and the mod loaders. The proxy has no account
+     * layer and never calls it.
+     *
+     * <p>A password is generated even when it is never shown: an account whose only way in
+     * is premium verification cannot be recovered when Mojang is unreachable, and an
+     * admin-issued reset needs something to replace.
+     */
+    @NotNull
+    public CompletionStage<VerifiedRegistration> registerVerified(
+            @NotNull AccountCreateRequest request,
+            @NotNull PremiumOptions premium
+    ) {
+        if (options == null) reload();
+        if (!premium.isAutoRegister()) return CompletableFuture.completedFuture(VerifiedRegistration.failed());
+
+        return accountService().create(request).thenCompose(result -> {
+            PALAccount account = result.getAccount();
+            if (!result.isSuccessful() || account == null) {
+                return CompletableFuture.completedFuture(VerifiedRegistration.failed());
+            }
+
+            if (!premium.isAutoRegisterPassword()) {
+                return CompletableFuture.completedFuture(VerifiedRegistration.of(account, null));
+            }
+
+            String password = PasswordGenerator.generate(
+                    premium.getAutoRegisterPasswordLength(),
+                    options.getMinLength(),
+                    options.getMaxLength());
+
+            return storage().savePasswordHash(account.getUniqueId(), hasher.hash(password.toCharArray()))
+                    .thenCompose(ignored -> storage().audit(account.getUniqueId(), account.getName(),
+                            "auth.auto-register", request.getAddress(), account.getType().name()))
+                    .thenApply(ignored -> VerifiedRegistration.of(
+                            account, premium.isAutoRegisterShowPassword() ? password : null));
+        }).exceptionally(throwable -> VerifiedRegistration.failed());
+    }
+
     private CompletionStage<Void> startSession(@NotNull PALAccount account, @NotNull AuthRequest request) {
         return sessionService().create(account, request.getSource(), request.getAddress()).thenApply(session -> {
             host.markAuthenticated(account);

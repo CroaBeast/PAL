@@ -4,12 +4,14 @@ import com.bitaspire.pal.Configuration;
 import com.bitaspire.pal.PALApi;
 import com.bitaspire.pal.Platform;
 import com.bitaspire.pal.TestOptions;
+import com.bitaspire.pal.PremiumOptions;
 import com.bitaspire.pal.account.AccountCreateRequest;
 import com.bitaspire.pal.account.AccountNameLock;
 import com.bitaspire.pal.account.AccountResult;
 import com.bitaspire.pal.account.AccountService;
 import com.bitaspire.pal.account.PALAccount;
 import com.bitaspire.pal.auth.AuthService;
+import com.bitaspire.pal.auth.VerifiedRegistration;
 import com.bitaspire.pal.auth.AuthSource;
 import com.bitaspire.pal.bridge.BridgeService;
 import com.bitaspire.pal.identity.IdentityProvider;
@@ -518,7 +520,26 @@ class PreAuthGuardTest {
         }
 
         @NotNull @Override public Configuration getConfiguration() { throw new UnsupportedOperationException(); }
-        @NotNull @Override public AuthService getAuthService() { throw new UnsupportedOperationException(); }
+        /**
+         * PremiumFlow registers through AuthService so a generated password behaves the
+         * same here as on Bukkit. Only the account part matters to these tests, so the
+         * double creates it and never generates anything.
+         */
+        @NotNull @Override
+        public AuthService getAuthService() {
+            FakeApi self = this;
+            return new AuthService(NO_API, null) {
+
+                @NotNull @Override
+                public CompletionStage<VerifiedRegistration> registerVerified(
+                        @NotNull AccountCreateRequest request, @NotNull PremiumOptions premium) {
+                    return self.getAccountService().create(request).thenApply(result -> result.getAccount() == null
+                            ? VerifiedRegistration.failed()
+                            : VerifiedRegistration.of(result.getAccount(), null));
+                }
+            };
+        }
+
         @NotNull @Override public StorageService getStorageService() { throw new UnsupportedOperationException(); }
 
         @NotNull @Override

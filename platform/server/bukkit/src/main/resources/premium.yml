@@ -102,6 +102,32 @@ premium:
     # Values: true, false.
     allow-switch-to-offline: false
 
+  # Who gets asked for encryption so Mojang can verify them.
+  # Read for consistency with the mod loaders and ignored here: Bukkit has no login hook
+  # to apply it to, and takes its proof from online-mode, FastLogin or the proxy instead.
+  #   KNOWN_NAMES  only names already stored as premium.
+  #   ALL          every connection. Only fits a server with no offline accounts.
+  #   LOOKUP       the names a cached Mojang lookup says are paid accounts.
+  # Values: KNOWN_NAMES, ALL, LOOKUP.
+  detect:
+    mode: LOOKUP
+
+  # Registering the account for a player whose ownership was already proved, instead of
+  # making them type /register and /premium first.
+  auto-register:
+    # Values: true, false.
+    enabled: true
+    # Gives that account a random password, so it is still reachable when Mojang is not.
+    # Without one, a premium account has no second way in at all.
+    # Values: true, false.
+    generate-password: true
+    # Clamped into auth.passwords.min-length and max-length from security.yml.
+    password-length: 16
+    # Shows it once, on the join that created the account. Nothing stores it in the clear,
+    # so false means nobody ever reads it, and only an admin reset replaces it.
+    # Values: true, false.
+    show-password: true
+
   # Offline/cracked account behavior.
   offline-accounts:
     # Enables password-based offline accounts.

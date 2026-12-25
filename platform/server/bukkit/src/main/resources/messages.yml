@@ -140,6 +140,11 @@ premium:
   # Sent after automatic premium/Bedrock login.
   # Placeholders: {type}.
   auto-login: "<P> &aAuthenticated with &f{type} &aidentity."
+  # Sent once, on the join that registered the account for a verified player.
+  # Nothing stores this password, so it cannot be shown again. Turn it off with
+  # premium.auto-register.show-password in premium.yml.
+  # Placeholders: {password}.
+  auto-registered: "<P> &aAccount created for you.<n><P> &7Recovery password: &b{password}<n><P> &7Write it down. It is shown once, and you only need it if Mojang cannot verify you."
   # Sent when FastLogin is detected.
   fastlogin-detected: "<P> FastLogin detected. PAL will use it for premium checks."
   # Sent when premium verification cannot run and password login is used.

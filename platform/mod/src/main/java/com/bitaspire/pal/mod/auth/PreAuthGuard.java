@@ -386,6 +386,16 @@ public final class PreAuthGuard {
                     players.message(playerId, messages.get("premium.auto-login",
                             "player", account.getName(),
                             "type", account.getType().name().toLowerCase(Locale.ROOT)));
+
+                    // The one moment this can be shown. PAL registered the account for them
+                    // and nothing stores the password in the clear, so if they miss it here
+                    // it is gone and only an admin reset brings it back.
+                    String password = result.getPassword();
+                    if (password != null) {
+                        players.message(playerId, messages.get("premium.auto-registered",
+                                "player", account.getName(),
+                                "password", password));
+                    }
                 }));
     }
 

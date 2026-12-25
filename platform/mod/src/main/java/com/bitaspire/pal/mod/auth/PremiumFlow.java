@@ -253,12 +253,16 @@ public final class PremiumFlow {
                 ? AccountCreateRequest.bedrock(name, uniqueId, address)
                 : AccountCreateRequest.premium(name, uniqueId, address);
 
-        return api.getAccountService().create(request).thenCompose(result -> {
-            PALAccount account = accountOf(result);
+        // Same call the Bukkit plugin makes, which is what keeps a generated password and
+        // its one-time reveal identical on every platform that owns accounts.
+        return api.getAuthService().registerVerified(request, options.get()).thenCompose(registration -> {
+            PALAccount account = registration.getAccount();
             if (account == null || !matches(account, type, uniqueId)) return none();
 
             premiumNameAdded.accept(account.getName());
-            return session(account, address);
+            return api.getSessionService()
+                    .create(account, AuthSource.PREMIUM, address)
+                    .thenApply(ignored -> Result.registered(account, registration.getPassword()));
         });
     }
 
@@ -318,17 +322,29 @@ public final class PremiumFlow {
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class Result {
 
-        private static final Result NONE = new Result(null, false);
-        private static final Result RECONNECT = new Result(null, true);
+        private static final Result NONE = new Result(null, false, null);
+        private static final Result RECONNECT = new Result(null, true, null);
 
         /** The account they were logged into, or null when they were not. */
         @Nullable
         private final PALAccount account;
         private final boolean reconnect;
 
+        /**
+         * Set only on the join that registered the account, and only when the server shows
+         * it. Nothing stores this, so a caller that drops it has thrown it away for good.
+         */
+        @Nullable
+        private final String password;
+
         @NotNull
         static Result loggedIn(@NotNull PALAccount account) {
-            return new Result(account, false);
+            return new Result(account, false, null);
+        }
+
+        @NotNull
+        static Result registered(@NotNull PALAccount account, @Nullable String password) {
+            return new Result(account, false, password);
         }
 
         /** Nothing applied: they still owe a password. */
