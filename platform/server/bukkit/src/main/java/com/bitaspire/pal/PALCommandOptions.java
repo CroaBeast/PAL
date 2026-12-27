@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,8 +32,23 @@ final class PALCommandOptions {
 
     @NotNull
     static PALCommandOptions from(@NotNull String key, @NotNull ConfigurationSection section) {
+        return from(key, section, null);
+    }
+
+    @NotNull
+    static PALCommandOptions from(@NotNull String key, @NotNull ConfigurationSection section, @Nullable String legacyKey) {
         String name = ConfigValues.nonBlank(section, "name", key);
         String permission = ConfigValues.nonBlank(section, "permission", "pal.command." + key);
+        String usage = ConfigValues.nonBlank(section, "usage", "/" + name);
+
+        // Sections written before a command was renamed keep the old label, permission node and
+        // usage string; only values still left at the old defaults are moved to the new key.
+        if (legacyKey != null) {
+            if (name.equalsIgnoreCase(legacyKey)) name = key;
+            if (permission.equalsIgnoreCase("pal.command." + legacyKey)) permission = "pal.command." + key;
+            usage = usage.replace("/" + legacyKey, "/" + key);
+        }
+
         List<String> aliases = new ArrayList<>();
 
         for (String alias : section.getStringList("aliases")) {
@@ -45,7 +61,7 @@ final class PALCommandOptions {
                 name,
                 permission,
                 ConfigValues.nonBlank(section, "description", "PAL command: " + name),
-                ConfigValues.nonBlank(section, "usage", "/" + name),
+                usage,
                 ConfigValues.nonBlank(section, "permission-message", "general.no-permission"),
                 ConfigValues.nonBlank(section, "default", defaultPermission(key)),
                 Collections.unmodifiableList(aliases),
