@@ -196,3 +196,21 @@ Then run all providers only after a successful backup/test import:
 ```text
 /pal migrate all
 ```
+
+## A Command Section Was Renamed In A Newer Release
+
+Symptoms:
+
+- The console logs that `commands.yml` or `messages.yml` still defines an old section, naming it and the key that replaced it.
+- Players who had the old permission node suddenly get the no-permission message.
+
+Checks:
+
+- Compare your `commands.yml` and `messages.yml` against the ones inside the current jar.
+- Check which node your permission plugin grants for that command.
+
+Fixes:
+
+- Rename the section reported in the warning to the new key. PAL keeps reading the old section until you do, but new options are only added under the new key.
+- Update the `permission` value in `commands.yml` and grant the new node in your permission plugin, for example `pal.command.offline` for the offline-mode account command.
+- Keeping the old node also works: set `permission` in `commands.yml` back to the node your groups already have.
