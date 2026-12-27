@@ -82,11 +82,11 @@ PAL is currently suitable for closed beta and local staging. A public beta shoul
 
 ### Main Features
 
-- Password account registration and password login.
+- Password account registration and login.
 - Java premium auto-login through verified proxy identity.
 - Java premium auto-login on Forge, NeoForge, Fabric and Sponge through vanilla's encryption handshake.
 - Bedrock auto-login through Geyser and Floodgate.
-- Hybrid premium/cracked handling for offline-mode networks.
+- Hybrid premium and password account handling for offline-mode networks.
 - Session sync between backends and proxy through Redis or shared SQL.
 - Shared SQL storage for accounts, passwords, sessions and audit data.
 - Pre-auth realms for auth, lobby and limbo style behavior.
@@ -114,7 +114,7 @@ Proxy and Bukkit:
 
 - Velocity proxy starts with PAL proxy, Geyser and Floodgate.
 - Purpur auth, lobby and survival backends start with PAL, ViaVersion and ViaBackwards where configured.
-- Players with password accounts are redirected to auth, can register, can authenticate and can reach protected servers.
+- Password-login players are redirected to auth, can register, can authenticate and can reach protected servers.
 - Already-authenticated players are not forced to re-login when moving between lobby/survival.
 - Premium Java players can be verified by the proxy and auto-logged without using `/login`.
 - Proxy-created premium sessions are persisted into SQL before being used by Bukkit.
@@ -135,21 +135,21 @@ claims, boots it with nothing but PAL installed, and waits for PAL's own startup
 Eleven of the fourteen modded artifacts have been through it, and every one of them loaded
 and initialized:
 
-| Loader   | Booted on         | Artifact                  |
-|----------|-------------------|---------------------------|
-| Fabric   | 1.16.5 (Java 8)   | `PAL-Fabric-Legacy`       |
-| Fabric   | 1.17.1 (Java 16)  | `PAL-Fabric-Java16`       |
-| Fabric   | 1.20.4 (Java 17)  | `PAL-Fabric-Java17`       |
-| Fabric   | 1.21.11 (Java 21) | `PAL-Fabric-Java21`       |
-| Fabric   | 26.2 (Java 25)    | `PAL-Fabric-Java25`       |
-| Forge    | 1.18.2 (Java 17)  | `PAL-Forge-Legacy-Java17` |
-| Forge    | 1.20.4 (Java 17)  | `PAL-Forge-Java17`        |
-| Forge    | 1.21.11 (Java 21) | `PAL-Forge-Java21`        |
-| NeoForge | 1.21.11 (Java 21) | `PAL-NeoForge-Java21`     |
-| NeoForge | 26.2 (Java 25)    | `PAL-NeoForge-Java25`     |
-| Sponge   | 1.16.5 to 26.2    | `PAL-Sponge`              |
-| SpongeForge | 1.16.5, 1.21.1, 26.2 | `PAL-Sponge`           |
-| SpongeNeo   | 1.21.11, 26.2     | `PAL-Sponge`              |
+| Loader      | Booted on            | Artifact                  |
+|-------------|----------------------|---------------------------|
+| Fabric      | 1.16.5 (Java 8)      | `PAL-Fabric-Legacy`       |
+| Fabric      | 1.17.1 (Java 16)     | `PAL-Fabric-Java16`       |
+| Fabric      | 1.20.4 (Java 17)     | `PAL-Fabric-Java17`       |
+| Fabric      | 1.21.11 (Java 21)    | `PAL-Fabric-Java21`       |
+| Fabric      | 26.2 (Java 25)       | `PAL-Fabric-Java25`       |
+| Forge       | 1.18.2 (Java 17)     | `PAL-Forge-Legacy-Java17` |
+| Forge       | 1.20.4 (Java 17)     | `PAL-Forge-Java17`        |
+| Forge       | 1.21.11 (Java 21)    | `PAL-Forge-Java21`        |
+| NeoForge    | 1.21.11 (Java 21)    | `PAL-NeoForge-Java21`     |
+| NeoForge    | 26.2 (Java 25)       | `PAL-NeoForge-Java25`     |
+| Sponge      | 1.16.5 to 26.2       | `PAL-Sponge`              |
+| SpongeForge | 1.16.5, 1.21.1, 26.2 | `PAL-Sponge`              |
+| SpongeNeo   | 1.21.11, 26.2        | `PAL-Sponge`              |
 
 Sponge is the one entry that goes further than a boot. The same jar was booted on
 twenty-one servers, sixteen SpongeVanilla builds covering one per SpongeAPI major from 8

@@ -12,7 +12,7 @@ version="${version}"
 displayName="PAL"
 authors="BitAspire"
 description='''
-Authentication for offline-mode Forge servers: premium auto-login and passwords for cracked accounts.
+Authentication for offline-mode Forge servers: premium auto-login and password accounts.
 '''
 # Server-side only: without this, Forge's handshake rejects clients that do not ship the mod.
 displayTest="IGNORE_ALL_VERSION"

@@ -1,4 +1,4 @@
-# Premium, cracked/offline, and Bedrock identity settings.
+# Premium, offline, and Bedrock identity settings.
 premium:
   # Master switch for premium identity handling.
   # Values: true, false.
@@ -6,7 +6,7 @@ premium:
 
   # Account mode policy.
   # Values:
-  # - HYBRID: allow premium, Bedrock, and offline/cracked accounts.
+  # - HYBRID: allow premium, Bedrock, and offline accounts.
   # - PREMIUM_ONLY: only verified premium/Bedrock identities should pass.
   # - OFFLINE_ONLY: do not use premium identity auto-login.
   mode: HYBRID
@@ -95,10 +95,10 @@ premium:
     # Stores premium accounts with Mojang UUIDs.
     # Values: true, false.
     use-premium-uuid: true
-    # Blocks cracked users from taking a known premium name.
+    # Blocks offline accounts from taking a known premium name.
     # Values: true, false.
     protect-premium-name-from-offline: true
-    # Allows a premium account to switch itself back to offline/cracked mode.
+    # Allows a premium account to switch itself back to offline mode.
     # Values: true, false.
     allow-switch-to-offline: false
 
@@ -128,7 +128,7 @@ premium:
     # Values: true, false.
     show-password: true
 
-  # Offline/cracked account behavior.
+  # Offline account behavior.
   offline-accounts:
     # Enables password-based offline accounts.
     # Values: true, false.

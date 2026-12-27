@@ -3,7 +3,7 @@
   "id": "pal",
   "version": "${version}",
   "name": "PAL",
-  "description": "Authentication for offline-mode Fabric servers: premium auto-login and passwords for cracked accounts.",
+  "description": "Authentication for offline-mode Fabric servers: premium auto-login and password accounts.",
   "authors": ["BitAspire"],
   "contact": {
     "issues": "https://github.com/bitaspire/PAL/issues"
