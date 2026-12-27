@@ -1,5 +1,6 @@
 package com.bitaspire.pal.fabric;
 
+import com.bitaspire.pal.fabric.mixin.ConnectionAccessor;
 import com.bitaspire.pal.mod.auth.ModPlayers;
 import com.bitaspire.pal.mod.auth.RealmEffect;
 import com.bitaspire.pal.mod.auth.RealmSpawn;
@@ -106,8 +107,7 @@ public final class FabricPlayers implements ModPlayers {
         if (player == null) return null;
 
         // connection is private in every version here, hence the accessor mixin.
-        SocketAddress remote = ((com.bitaspire.pal.fabric.mixin.ConnectionAccessor) player.connection)
-                .pal$getConnection().getRemoteAddress();
+        SocketAddress remote = ((ConnectionAccessor) player.connection).pal$getConnection().getRemoteAddress();
         return remote instanceof InetSocketAddress ? ((InetSocketAddress) remote).getAddress() : null;
     }
 

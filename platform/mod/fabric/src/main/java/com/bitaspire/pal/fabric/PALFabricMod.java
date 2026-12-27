@@ -43,7 +43,7 @@ public final class PALFabricMod implements DedicatedServerModInitializer {
 
     @Override
     public void onInitializeServer() {
-        // Payload types belong to mod initialisation, not to server start.
+        // Payload types belong to mod initialization, not to server start.
         FabricTransport.declare();
 
         ServerLifecycleEvents.SERVER_STARTING.register(PALFabricMod::onServerStarting);
@@ -99,7 +99,9 @@ public final class PALFabricMod implements DedicatedServerModInitializer {
             metrics.shutdown();
             metrics = null;
         }
+
         if (host == null) return;
+
         host.stop();
         host = null;
         PALGate.bind(null);

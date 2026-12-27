@@ -69,7 +69,7 @@ public class SpongeApi {
 
     @SuppressWarnings("unchecked")
     private Class<Event> resolveQuitEvent() {
-        Class<?> leave = type("org.spongepowered.api.event.network.ServerSideConnectionEvent$Leave");
+        Class<?> leave = type();
         return (Class<Event>) (leave != null ? leave : ServerSideConnectionEvent.Disconnect.class);
     }
 
@@ -159,9 +159,9 @@ public class SpongeApi {
     }
 
     @Nullable
-    private Class<?> type(@NotNull String name) {
+    private Class<?> type() {
         try {
-            return Class.forName(name, false, SpongeApi.class.getClassLoader());
+            return Class.forName("org.spongepowered.api.event.network.ServerSideConnectionEvent$Leave", false, SpongeApi.class.getClassLoader());
         } catch (ClassNotFoundException ignored) {
             return null;
         }

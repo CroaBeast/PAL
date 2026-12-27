@@ -19,9 +19,6 @@ public final class PALGate {
     @Nullable
     private static volatile FabricPlayers players;
 
-    private PALGate() {
-    }
-
     static void bind(@Nullable FabricPlayers value) {
         players = value;
     }
