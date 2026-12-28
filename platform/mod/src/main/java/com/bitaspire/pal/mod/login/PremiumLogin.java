@@ -40,6 +40,8 @@ public class PremiumLogin {
      * no HTTP lookups in here.
      */
     public boolean requiresEncryption(String username) {
+        // A new hello voids the proof of an earlier connection, which an unchallenged retry must not inherit.
+        challenged.remove(key(username));
         if (!gate.test(username)) return false;
 
         prune();
