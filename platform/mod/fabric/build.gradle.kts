@@ -14,6 +14,8 @@ val loaderVersion = property("fabric.loader.version") as String
 val fabricApiVersion = property("fabric.api.version") as String
 val javaVersion = JavaVersion.toVersion(property("java.version") as String)
 val javaRelease = javaVersion.majorVersion.toInt()
+val bstatsVersion = property("bstatsVersion") as String
+val jbcryptVersion = property("jbcryptVersion") as String
 val embeddedLibraries = configurations.create("embeddedLibraries") {
     isCanBeConsumed = false
     isCanBeResolved = true
@@ -111,10 +113,10 @@ dependencies {
 
     // The driver ships inside the jar: Fabric has no runtime library downloading.
     implementation("org.xerial:sqlite-jdbc:3.53.1.0")
-    implementation("org.mindrot:jbcrypt:0.4")
-    implementation("org.bstats:bstats-base:3.1.0")
+    implementation("org.mindrot:jbcrypt:$jbcryptVersion")
+    implementation("org.bstats:bstats-base:$bstatsVersion")
     embeddedLibraries("org.xerial:sqlite-jdbc:3.53.1.0")
-    embeddedLibraries("org.mindrot:jbcrypt:0.4")
-    include("org.bstats:bstats-base:3.1.0")
+    embeddedLibraries("org.mindrot:jbcrypt:$jbcryptVersion")
+    include("org.bstats:bstats-base:$bstatsVersion")
 }
 }

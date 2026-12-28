@@ -13,6 +13,8 @@ val artifactName = findProperty("pal.artifact.name") as String? ?: "PAL-Forge-$m
 val forgeVersion = property("forge.version") as String
 val javaVersion = JavaVersion.toVersion(property("java.version") as String)
 val javaRelease = javaVersion.majorVersion.toInt()
+val bstatsVersion = property("bstatsVersion") as String
+val jbcryptVersion = property("jbcryptVersion") as String
 
 // Minecraft ships unobfuscated from 26.1 on: there are no proguard mappings to resolve
 // and nothing to remap, so Loom registers no `mappings` configuration for those entries.
@@ -102,10 +104,10 @@ dependencies {
 
     // The driver ships inside the jar: Forge has no runtime library downloading.
     implementation("org.xerial:sqlite-jdbc:3.53.1.0")
-    implementation("org.mindrot:jbcrypt:0.4")
-    implementation("org.bstats:bstats-base:3.1.0")
+    implementation("org.mindrot:jbcrypt:$jbcryptVersion")
+    implementation("org.bstats:bstats-base:$bstatsVersion")
     include("org.xerial:sqlite-jdbc:3.53.1.0")
-    include("org.mindrot:jbcrypt:0.4")
-    include("org.bstats:bstats-base:3.1.0")
+    include("org.mindrot:jbcrypt:$jbcryptVersion")
+    include("org.bstats:bstats-base:$bstatsVersion")
 }
 }

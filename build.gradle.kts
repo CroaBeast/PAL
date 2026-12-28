@@ -1,3 +1,5 @@
+import io.freefair.gradle.plugins.lombok.tasks.Delombok
+
 plugins {
     base
     id("io.freefair.lombok") version "9.4.0" apply false
@@ -80,11 +82,26 @@ subprojects {
         }
     }
 
+    // Lombok's delombok calls sun.misc.Unsafe, which JDK 24+ warns about on every run.
+    // Deferred because each module sets its Java target in its own script; newer targets
+    // keep the default launcher, which can read their classpath.
+    val javaToolchains = extensions.getByType<JavaToolchainService>()
+    afterEvaluate {
+        val compileJava = tasks.named<JavaCompile>("compileJava").get()
+        val javaTarget = compileJava.options.release.orNull
+            ?: JavaVersion.toVersion(compileJava.targetCompatibility).majorVersion.toInt()
+        if (javaTarget <= 17) {
+            tasks.withType<Delombok>().configureEach {
+                launcher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+            }
+        }
+    }
+
     dependencies {
         add("compileOnly", "org.jetbrains:annotations:$annotationsVersion")
         add("annotationProcessor", "org.jetbrains:annotations:$annotationsVersion")
 
-        add("compileOnly", "org.projectlombok:lombok:1.18.46")
-        add("annotationProcessor", "org.projectlombok:lombok:1.18.46")
+        add("compileOnly", "org.projectlombok:lombok:$lombokVersion")
+        add("annotationProcessor", "org.projectlombok:lombok:$lombokVersion")
     }
 }

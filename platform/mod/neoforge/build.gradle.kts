@@ -11,6 +11,8 @@ val artifactName = findProperty("pal.artifact.name") as String? ?: "PAL-NeoForge
 val neoVersion = property("neoforge.version") as String
 val javaVersion = JavaVersion.toVersion(property("java.version") as String)
 val javaRelease = javaVersion.majorVersion.toInt()
+val bstatsVersion = property("bstatsVersion") as String
+val jbcryptVersion = property("jbcryptVersion") as String
 
 // See the Forge script: 26.x is unobfuscated, so Loom registers no `mappings`
 // configuration for those entries.
@@ -88,10 +90,10 @@ dependencies {
     implementation(project(":platform:mod"))
 
     implementation("org.xerial:sqlite-jdbc:3.53.1.0")
-    implementation("org.mindrot:jbcrypt:0.4")
-    implementation("org.bstats:bstats-base:3.1.0")
+    implementation("org.mindrot:jbcrypt:$jbcryptVersion")
+    implementation("org.bstats:bstats-base:$bstatsVersion")
     include("org.xerial:sqlite-jdbc:3.53.1.0")
-    include("org.mindrot:jbcrypt:0.4")
-    include("org.bstats:bstats-base:3.1.0")
+    include("org.mindrot:jbcrypt:$jbcryptVersion")
+    include("org.bstats:bstats-base:$bstatsVersion")
 }
 }

@@ -11,6 +11,11 @@ plugins {
     id("org.spongepowered.gradle.vanilla")
 }
 
+val annotationsVersion = property("annotationsVersion") as String
+val bstatsVersion = property("bstatsVersion") as String
+val jbcryptVersion = property("jbcryptVersion") as String
+val lombokVersion = property("lombokVersion") as String
+
 // The floor of the range decides both pins. SpongeAPI 8 is what 1.16.5 ships, and that
 // Minecraft is the oldest set of mixin targets PAL has to hit; everything newer kept the
 // target class names and the injected methods' descriptors. Compiling against the floor
@@ -55,8 +60,8 @@ tasks.withType<Javadoc>().configureEach {
 }
 
 // Only the modern-API check reads this; nothing here ends up in the jar.
-val modernApi: Configuration by configurations.creating
-val modernApiProcessor: Configuration by configurations.creating
+val modernApi = configurations.create("modernApi")
+val modernApiProcessor = configurations.create("modernApiProcessor")
 
 dependencies {
     compileOnly("org.spongepowered:spongeapi:$spongeApiVersion")
@@ -74,16 +79,16 @@ dependencies {
     compileOnly("org.spongepowered:mixin:0.8.5")
 
     implementation(project(":platform:mod"))
-    implementation("org.bstats:bstats-sponge:3.1.0")
+    implementation("org.bstats:bstats-sponge:$bstatsVersion")
     implementation("org.xerial:sqlite-jdbc:3.53.1.0")
-    implementation("org.mindrot:jbcrypt:0.4")
+    implementation("org.mindrot:jbcrypt:$jbcryptVersion")
 
     modernApi("org.spongepowered:spongeapi:$modernApiVersion")
-    modernApi("org.bstats:bstats-sponge:3.1.0")
-    modernApi("org.jetbrains:annotations:26.0.2")
+    modernApi("org.bstats:bstats-sponge:$bstatsVersion")
+    modernApi("org.jetbrains:annotations:$annotationsVersion")
     modernApi(project(":platform:mod"))
-    modernApi("org.projectlombok:lombok:1.18.46")
-    modernApiProcessor("org.projectlombok:lombok:1.18.46")
+    modernApi("org.projectlombok:lombok:$lombokVersion")
+    modernApiProcessor("org.projectlombok:lombok:$lombokVersion")
 }
 
 // What the second artifact used to buy, without shipping a second artifact. The SpongeAPI
