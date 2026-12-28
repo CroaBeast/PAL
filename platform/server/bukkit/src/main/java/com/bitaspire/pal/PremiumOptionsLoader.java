@@ -45,7 +45,8 @@ class PremiumOptionsLoader {
                     ConfigValues.bool(file, "premium.bedrock.floodgate.enabled", true),
                     ConfigValues.bool(file, "premium.bedrock.floodgate.auto-login", true),
                     ConfigValues.bool(file, "premium.bedrock.floodgate.linked-use-bedrock-auto-login", false),
-                    ConfigValues.bool(file, "premium.bedrock.floodgate.trust-linked-name", false)
+                    ConfigValues.bool(file, "premium.bedrock.floodgate.trust-linked-name", false),
+                    ConfigValues.bool(file, "premium.premium-accounts.use-premium-uuid", true)
             );
         } catch (Exception exception) {
             plugin.getLogger().warning("Could not load premium.yml: " + exception.getMessage());

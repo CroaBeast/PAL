@@ -65,6 +65,9 @@ public final class PremiumOptions {
     private final boolean linkedBedrockAutoLogin;
     private final boolean trustLinkedName;
 
+    /** Read only by Bukkit. */
+    private final boolean usePremiumUuid;
+
     @NotNull
     static PremiumOptions defaults() {
         return new PremiumOptions(true, IdentityMode.HYBRID,
@@ -73,7 +76,7 @@ public final class PremiumOptions {
                 true, true, true,
                 DetectMode.LOOKUP, 2000, true, true, 16, true,
                 true, "ASK",
-                true, true, false, false);
+                true, true, false, false, true);
     }
 
     /**
