@@ -18,22 +18,29 @@ class FloodgateIdentitySupport {
 
         try {
             FloodgateApi api = FloodgateApi.getInstance();
-            if (api == null || !api.isFloodgatePlayer(request.getUniqueId())) return request;
+            if (api == null) return request;
 
             FloodgatePlayer player = api.getPlayer(request.getUniqueId());
-            UUID uniqueId = request.getUniqueId();
-            String name = request.getName();
+            // Linked players can join under their Java UUID. Match by UUID only: the name is chosen by the client.
+            if (player == null) {
+                for (FloodgatePlayer candidate : api.getPlayers()) {
+                    if (request.getUniqueId().equals(candidate.getCorrectUniqueId())
+                            || request.getUniqueId().equals(candidate.getJavaUniqueId())) {
+                        player = candidate;
+                        break;
+                    }
+                }
+            }
+            if (player == null) return request;
+
+            UUID uniqueId = firstUniqueId(player.getCorrectUniqueId(), request.getUniqueId());
+            String name = firstNonBlank(player.getCorrectUsername(), request.getName());
             boolean linkedJava = false;
 
-            if (player != null) {
-                uniqueId = firstUniqueId(player.getCorrectUniqueId(), uniqueId);
-                name = firstNonBlank(player.getCorrectUsername(), name);
-
-                if (player.isLinked()) {
-                    uniqueId = firstUniqueId(player.getJavaUniqueId(), uniqueId);
-                    name = firstNonBlank(player.getJavaUsername(), name);
-                    linkedJava = true;
-                }
+            if (player.isLinked()) {
+                uniqueId = firstUniqueId(player.getJavaUniqueId(), uniqueId);
+                name = firstNonBlank(player.getJavaUsername(), name);
+                linkedJava = true;
             }
 
             return request.toBuilder()
