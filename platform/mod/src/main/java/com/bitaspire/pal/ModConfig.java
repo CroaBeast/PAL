@@ -209,7 +209,8 @@ final class ModConfig {
                 bool("premium.offline-accounts.enabled", true),
                 string("premium.offline-accounts.block-if-premium-name-exists", "ASK"),
                 bool("premium.bedrock.floodgate.enabled", false),
-                bool("premium.bedrock.floodgate.auto-login", false));
+                bool("premium.bedrock.floodgate.auto-login", false),
+                false, false);
     }
 
     /**

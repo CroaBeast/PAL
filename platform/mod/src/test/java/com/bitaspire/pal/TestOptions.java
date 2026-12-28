@@ -30,7 +30,7 @@ public final class TestOptions {
                 autoLogin, upgradeOffline, true,
                 PremiumOptions.DetectMode.KNOWN_NAMES, 0, autoRegister, true, 16, true,
                 true, "ASK",
-                false, true);
+                false, true, false, false);
     }
 
     public static PremiumOptions disabled() {
