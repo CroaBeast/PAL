@@ -433,7 +433,7 @@ public class AuthService extends AbstractService {
      */
     private static final class PendingConfirmations {
 
-        private static final long TTL_MILLIS = 60_000L;
+        private static final long TTL_MILLIS = 300_000L;
 
         private final java.util.Map<String, Long> asked = new java.util.concurrent.ConcurrentHashMap<>();
 
