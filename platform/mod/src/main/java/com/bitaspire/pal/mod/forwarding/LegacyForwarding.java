@@ -1,5 +1,6 @@
 package com.bitaspire.pal.mod.forwarding;
 
+import com.bitaspire.pal.protocol.mojang.MojangProfileClient;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +37,7 @@ public class LegacyForwarding {
 
         try {
             InetAddress address = InetAddress.getByName(parts[1].trim());
-            UUID uniqueId = UUID.fromString(parts[2].trim());
+            UUID uniqueId = MojangProfileClient.toUuid(parts[2].trim());
 
             // The username is not part of this format; the login packet the client already
             // sent right after the handshake carries it, and the caller supplies that.

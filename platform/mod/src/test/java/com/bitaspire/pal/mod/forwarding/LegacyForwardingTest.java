@@ -29,6 +29,16 @@ class LegacyForwardingTest {
         assertFalse(identity.get().isOnlineMode());
     }
 
+    /** The format BungeeCord and Velocity's legacy mode really send. */
+    @Test
+    void parsesAnUndashedUuid() {
+        UUID uniqueId = UUID.randomUUID();
+        String host = "play.example.com" + NUL + "203.0.113.9" + NUL
+                + uniqueId.toString().replace("-", "") + NUL + "[]";
+
+        assertEquals(uniqueId, LegacyForwarding.parse(host).get().getUniqueId());
+    }
+
     @Test
     void parsesWithoutAPropertiesSegment() {
         String host = "play.example.com" + NUL + "203.0.113.9" + NUL + UUID.randomUUID();

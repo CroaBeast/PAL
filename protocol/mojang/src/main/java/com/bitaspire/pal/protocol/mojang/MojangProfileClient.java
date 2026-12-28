@@ -148,7 +148,7 @@ public final class MojangProfileClient {
     }
 
     @NotNull
-    private static UUID toUuid(@NotNull String raw) {
+    public static UUID toUuid(@NotNull String raw) {
         String uuid = raw.replaceFirst(
                 "([0-9a-fA-F]{8})([0-9a-fA-F]{4})([0-9a-fA-F]{4})([0-9a-fA-F]{4})([0-9a-fA-F]{12})",
                 "$1-$2-$3-$4-$5"
