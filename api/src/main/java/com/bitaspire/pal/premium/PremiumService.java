@@ -45,7 +45,7 @@ public class PremiumService extends AbstractService {
         options = host.loadPremiumOptions();
 
         List<IdentityResolver> nextResolvers = new ArrayList<>(host.platformIdentityResolvers(options));
-        nextResolvers.add(new NativeIdentityResolver(api, options, profileClient));
+        nextResolvers.add(new NativeIdentityResolver(api, host, options, profileClient));
 
         resolvers = Collections.unmodifiableList(nextResolvers);
     }

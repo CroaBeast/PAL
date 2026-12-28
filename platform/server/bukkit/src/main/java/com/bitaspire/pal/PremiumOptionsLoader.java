@@ -32,8 +32,8 @@ class PremiumOptionsLoader {
                     ConfigValues.bool(file, "premium.premium-accounts.auto-login", true),
                     ConfigValues.bool(file, "premium.premium-accounts.upgrade-offline-on-verified-login", true),
                     ConfigValues.bool(file, "premium.premium-accounts.protect-premium-name-from-offline", true),
-                    // Read for consistency with the mod loaders. Bukkit has no login gate
-                    // to apply it to: its proof comes from online-mode, FastLogin or the proxy.
+                    // Read for consistency with the mod loaders. Bukkit ignores it: PAL Native
+                    // login picks names from the protection settings instead.
                     PremiumOptions.DetectMode.from(ConfigValues.string(file, "premium.detect.mode", "LOOKUP")),
                     ConfigValues.integer(file, "premium.detect.lookup-wait-ms", 2000),
                     ConfigValues.bool(file, "premium.auto-register.enabled", true),

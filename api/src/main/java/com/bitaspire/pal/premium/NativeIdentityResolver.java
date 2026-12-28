@@ -1,6 +1,7 @@
 package com.bitaspire.pal.premium;
 
 import com.bitaspire.pal.PALApi;
+import com.bitaspire.pal.PALHost;
 import com.bitaspire.pal.PremiumOptions;
 import com.bitaspire.pal.identity.IdentityMode;
 import com.bitaspire.pal.identity.IdentityProvider;
@@ -10,6 +11,7 @@ import com.bitaspire.pal.identity.IdentityResult;
 import com.bitaspire.pal.identity.IdentityTrust;
 import com.bitaspire.pal.identity.IdentityType;
 import com.bitaspire.pal.bridge.BridgeSession;
+import com.bitaspire.pal.protocol.ProtocolIdentity;
 import com.bitaspire.pal.protocol.mojang.MojangProfile;
 import com.bitaspire.pal.protocol.mojang.MojangProfileClient;
 import lombok.AccessLevel;
@@ -24,6 +26,7 @@ import java.util.concurrent.CompletionStage;
 final class NativeIdentityResolver implements IdentityResolver {
 
     private final PALApi api;
+    private final PALHost host;
     private final PremiumOptions options;
     private final MojangProfileClient profileClient;
 
@@ -46,6 +49,16 @@ final class NativeIdentityResolver implements IdentityResolver {
                     getProvider(),
                     request.getName(),
                     "PAL native resolver is disabled"
+            ));
+        }
+
+        ProtocolIdentity proof = host.consumeVerified(request.getName());
+        if (proof != null) {
+            return CompletableFuture.completedFuture(IdentityResult.verifiedPremium(
+                    getProvider(),
+                    proof.getUniqueId(),
+                    proof.getName(),
+                    IdentityTrust.VERIFIED_SESSION
             ));
         }
 

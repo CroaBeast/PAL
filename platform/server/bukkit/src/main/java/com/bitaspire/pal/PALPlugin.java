@@ -10,8 +10,10 @@ import com.bitaspire.pal.auth.AuthService;
 import com.bitaspire.pal.bridge.BridgeService;
 import com.bitaspire.pal.integration.IntegrationManager;
 import com.bitaspire.pal.premium.PremiumService;
+import com.bitaspire.pal.protocol.ProtocolIdentity;
 import com.bitaspire.pal.session.SessionService;
 import com.bitaspire.pal.storage.StorageService;
+import lombok.AccessLevel;
 import lombok.Getter;
 import me.croabeast.scheduler.GlobalScheduler;
 import me.croabeast.takion.TakionLib;
@@ -20,6 +22,7 @@ import org.bukkit.event.Event;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
 
@@ -42,6 +45,7 @@ public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
     private StorageService storageService;
     private PremiumService premiumService;
     private BridgeService bridgeService;
+    @Getter(AccessLevel.PACKAGE)
     private ProtocolServiceImpl protocolService;
     private MigrationServiceImpl migrationService;
 
@@ -180,6 +184,12 @@ public final class PALPlugin extends JavaPlugin implements PALApi, PALHost {
                 new FloodgateIdentityResolverImpl(this, options),
                 new FastLoginIdentityResolverImpl(this, options)
         );
+    }
+
+    @Nullable
+    @Override
+    public ProtocolIdentity consumeVerified(@NotNull String name) {
+        return protocolService == null ? null : protocolService.consumeVerified(name);
     }
 
     @Override

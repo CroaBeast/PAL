@@ -3,6 +3,7 @@ package com.bitaspire.pal;
 import com.bitaspire.pal.account.PALAccount;
 import com.bitaspire.pal.auth.AuthSource;
 import com.bitaspire.pal.identity.IdentityResolver;
+import com.bitaspire.pal.protocol.ProtocolIdentity;
 import com.bitaspire.pal.session.AuthSession;
 import com.bitaspire.pal.storage.StorageType;
 import org.jetbrains.annotations.NotNull;
@@ -68,6 +69,14 @@ public interface PALHost {
     @NotNull
     default List<IdentityResolver> platformIdentityResolvers(@NotNull PremiumOptions options) {
         return Collections.emptyList();
+    }
+
+    /**
+     * The Mojang identity the platform's own login handshake proved for this name, consumed on read.
+     */
+    @Nullable
+    default ProtocolIdentity consumeVerified(@NotNull String name) {
+        return null;
     }
 
     default void markAuthenticated(@NotNull PALAccount account) {}

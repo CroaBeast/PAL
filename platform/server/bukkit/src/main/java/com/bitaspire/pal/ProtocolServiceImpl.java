@@ -1,12 +1,17 @@
 package com.bitaspire.pal;
 
+import com.bitaspire.pal.account.PALAccount;
+import com.bitaspire.pal.identity.IdentityMode;
+import com.bitaspire.pal.protocol.ProtocolIdentity;
 import com.bitaspire.pal.protocol.bukkit.BukkitAdapter;
 import com.bitaspire.pal.protocol.bukkit.BukkitAdapters;
 import com.bitaspire.pal.protocol.bukkit.BukkitOptions;
 import me.croabeast.file.ConfigurableFile;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.concurrent.CompletionStage;
 
 final class ProtocolServiceImpl extends AbstractService {
 
@@ -27,9 +32,32 @@ final class ProtocolServiceImpl extends AbstractService {
     void reload() {
         if (adapter != null) adapter.stop();
         options = load(plugin());
-        adapter = BukkitAdapters.create(plugin(), options);
+        adapter = BukkitAdapters.create(plugin(), options, this::storedAccount);
         adapter.start();
         warnIfUnsupported();
+    }
+
+    boolean isChallenging() {
+        return adapter != null && adapter.isChallenging();
+    }
+
+    void challenge(@NotNull String name) {
+        if (adapter != null) adapter.challenge(name);
+    }
+
+    @Nullable
+    ProtocolIdentity consumeVerified(@NotNull String name) {
+        return adapter == null ? null : adapter.consumeVerified(name);
+    }
+
+    @NotNull
+    private CompletionStage<BukkitAdapter.StoredAccount> storedAccount(@NotNull String name) {
+        return api.getAccountService().findByName(name).thenApply(account -> {
+            if (!account.isPresent()) return BukkitAdapter.StoredAccount.NONE;
+            return account.get().getType() == PALAccount.Type.PREMIUM
+                    ? BukkitAdapter.StoredAccount.PREMIUM
+                    : BukkitAdapter.StoredAccount.OFFLINE;
+        });
     }
 
     @Override
@@ -58,9 +86,15 @@ final class ProtocolServiceImpl extends AbstractService {
             file.saveDefaults();
 
             return BukkitOptions.builder()
-                    .enabled(ConfigValues.bool(file, "premium.protocol.enabled", true))
+                    .enabled(ConfigValues.bool(file, "premium.protocol.enabled", true)
+                            && ConfigValues.bool(file, "premium.enabled", true)
+                            && ConfigValues.bool(file, "premium.pal-resolver.enabled", true)
+                            && IdentityMode.from(ConfigValues.string(file, "premium.mode", "HYBRID")) != IdentityMode.OFFLINE_ONLY)
                     .requireLoginPhase(ConfigValues.bool(file, "premium.protocol.phase-required", true))
                     .timeoutMillis(ConfigValues.integer(file, "premium.protocol.timeout-ms", 5000))
+                    .premiumNameLookup(ConfigValues.bool(file, "premium.premium-accounts.protect-premium-name-from-offline", true)
+                            && !"ALLOW".equalsIgnoreCase(ConfigValues.string(file, "premium.offline-accounts.block-if-premium-name-exists", "ASK")))
+                    .crackedRetry("ASK".equalsIgnoreCase(ConfigValues.string(file, "premium.offline-accounts.block-if-premium-name-exists", "ASK")))
                     .mode(mode(ConfigValues.string(file, "premium.protocol.mode", "AUTO")))
                     .build();
         } catch (IOException exception) {
