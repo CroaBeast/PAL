@@ -161,7 +161,7 @@ Once that proof exists, a modded server does the same three things the Bukkit pl
 
 - **Creates the account.** A verified premium player who has never been here gets a premium
   account made for them instead of a prompt to pick a password.
-- **Upgrades an offline account**, when `upgrade-offline-on-verified-login` is on and only
+- **Upgrades a password account**, when `upgrade-offline-on-verified-login` is on and only
   on a verified connection. The old account and its password go with it, so the name stops
   belonging to whoever registered it first.
 - **Follows a rename.** Accounts are matched by Mojang UUID, not by name, so a player who
@@ -178,7 +178,7 @@ fails vanilla's handshake instead of getting a password prompt.
 
 ## Protecting premium names
 
-An offline registration for a name that belongs to a Mojang account is governed by
+A password registration for a name that belongs to a Mojang account is governed by
 `protect-premium-name-from-offline` and `block-if-premium-name-exists`:
 
 | Value | What happens |

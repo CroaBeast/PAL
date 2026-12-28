@@ -12,7 +12,7 @@ Commands are registered dynamically through `commands.yml` and CommandFramework.
 | `/logout` | none | `pal.command.logout` | true | Invalidates the current session. |
 | `/unregister confirm` | none | `pal.command.unregister` | true | Deletes the current account registration. |
 | `/premium confirm` | none | `pal.command.premium` | true | Switches the current account to premium mode after verified ownership. |
-| `/offline confirm` | none | `pal.command.offline` | true | Switches the current account to offline mode. |
+| `/offline confirm` | none | `pal.command.offline` | true | Switches the current account to password login. |
 | `/pal2fa <code>` | `/2fa` | `pal.command.2fa` | true | Completes a pending two-factor login. |
 | `/pal2fa setup` | `/2fa setup` | `pal.command.2fa` | true | Starts TOTP setup for the authenticated account. |
 | `/pal2fa confirm <code>` | `/2fa confirm <code>` | `pal.command.2fa` | true | Confirms TOTP setup. |
