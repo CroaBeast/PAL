@@ -192,22 +192,30 @@ public final class PremiumFlow {
         PALAccount renamed = new RenamedAccount(account, name);
         String previous = account.getName();
 
-        return api.getAccountService().update(renamed)
-                .thenCompose(result -> {
-                    if (result.getType() != AccountResult.Type.SUCCESS) {
-                        logger.warning("Could not rename PAL account " + previous + " to " + name + ".");
-                        return CompletableFuture.completedFuture(renamed);
-                    }
+        return api.getAccountService().findLockByName(name).thenCompose(held -> {
+            if (held.isPresent() && !held.get().belongsTo(account.getUniqueId())) {
+                logger.warning("Could not rename PAL account " + previous + " to " + name
+                        + ": another name lock holds that name.");
+                return CompletableFuture.completedFuture(account);
+            }
 
-                    return api.getAccountService().unlockName(previous)
-                            .thenCompose(ignored -> api.getAccountService().lockName(lock(renamed)))
-                            .thenApply(ignored -> {
-                                premiumNameRemoved.accept(previous);
-                                premiumNameAdded.accept(name);
-                                logger.info("PAL account " + previous + " is now known as " + name + ".");
-                                return renamed;
-                            });
-                });
+            return api.getAccountService().update(renamed)
+                    .thenCompose(result -> {
+                        if (result.getType() != AccountResult.Type.SUCCESS) {
+                            logger.warning("Could not rename PAL account " + previous + " to " + name + ".");
+                            return CompletableFuture.completedFuture(account);
+                        }
+
+                        return api.getAccountService().unlockName(previous)
+                                .thenCompose(ignored -> api.getAccountService().lockName(lock(renamed)))
+                                .thenApply(ignored -> {
+                                    premiumNameRemoved.accept(previous);
+                                    premiumNameAdded.accept(name);
+                                    logger.info("PAL account " + previous + " is now known as " + name + ".");
+                                    return renamed;
+                                });
+                    });
+        });
     }
 
     /**

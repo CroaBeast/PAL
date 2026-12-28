@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -118,6 +119,38 @@ public class AccountService extends AbstractService {
     @NotNull
     public CompletionStage<AccountResult> save(@NotNull PALAccount account) {
         return update(account);
+    }
+
+    /**
+     * Moves an account found by its UUID to the name it logs in with now, name lock included.
+     * Keeps the stored name when another account or another UUID's lock holds the new one.
+     */
+    @NotNull
+    public CompletionStage<PALAccount> rename(@NotNull PALAccount account, @NotNull String name) {
+        if (account.getName().toLowerCase(Locale.ROOT).equals(name.toLowerCase(Locale.ROOT)))
+            return CompletableFuture.completedFuture(account);
+
+        return storage().findAccountByName(name).thenCompose(byName -> storage().findNameLockByName(name).thenCompose(lock -> {
+            if (byName.isPresent() || isBlockedByLock(account, lock)) {
+                host.getLogger().warning("Could not rename the PAL account " + account.getName() + " to " + name
+                        + ": another account or name lock holds that name.");
+                return CompletableFuture.completedFuture(account);
+            }
+
+            PALAccount renamed = new StoredAccount(account.getUniqueId(), name, account.getType(), account.getStatus(),
+                    account.getLastAddress(), account.getRegisteredAt(), account.getLastLoginAt());
+            AccountNameLock nextLock = account.getType() == PALAccount.Type.BEDROCK
+                    ? AccountNameLock.bedrock(name, account.getUniqueId(), "PAL")
+                    : AccountNameLock.premium(name, account.getUniqueId(), "PAL");
+
+            return save(renamed).thenCompose(result -> !result.isSuccessful()
+                    ? CompletableFuture.completedFuture(account)
+                    : storage().deleteNameLock(account.getName())
+                    .thenCompose(ignored -> storage().saveNameLock(nextLock))
+                    .thenCompose(ignored -> storage().audit(account.getUniqueId(), name, "account.rename",
+                            account.getLastAddress(), account.getName() + "->" + name))
+                    .thenApply(ignored -> renamed));
+        }));
     }
 
     @NotNull

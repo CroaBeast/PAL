@@ -190,6 +190,21 @@ class PremiumFlowTest {
         assertTrue(sessions.created.isEmpty());
     }
 
+    @Test
+    void keepsTheStoredNameWhenAnotherUuidLockedTheNewOne() {
+        accounts.put(new TestAccount(MOJANG_ID, "OldName", PALAccount.Type.PREMIUM));
+        accounts.heldLock = AccountNameLock.premium("NewName", UUID.randomUUID(), "PAL");
+        premium.identity = IdentityResult.verifiedPremium(
+                IdentityProvider.PAL_NATIVE, MOJANG_ID, "NewName", IdentityTrust.VERIFIED_SESSION);
+
+        PALAccount account = attempt(TestOptions.defaults(), MOJANG_ID, "NewName");
+
+        assertNotNull(account);
+        assertEquals("OldName", account.getName());
+        assertEquals("OldName", accounts.stored.get(MOJANG_ID).getName());
+        assertTrue(accounts.locked.isEmpty());
+    }
+
     /**
      * The rename case the login gate cannot see coming: it only challenges names it has
      * stored, so the new one arrives unverified. Mojang already told us who owns it.
@@ -310,6 +325,7 @@ class PremiumFlowTest {
         private final Map<UUID, PALAccount> stored = new HashMap<>();
         private final List<String> locked = new ArrayList<>();
         private final List<String> unlocked = new ArrayList<>();
+        private AccountNameLock heldLock;
 
         private void put(PALAccount account) {
             stored.put(account.getUniqueId(), account);
@@ -359,7 +375,7 @@ class PremiumFlowTest {
 
         @NotNull @Override
         public CompletionStage<Optional<AccountNameLock>> findLockByName(@NotNull String name) {
-            return CompletableFuture.completedFuture(Optional.empty());
+            return CompletableFuture.completedFuture(Optional.ofNullable(heldLock));
         }
 
         @NotNull @Override
